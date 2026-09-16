@@ -145,65 +145,200 @@ Spring Boot를 백엔드 서버로 사용하고
 JDA를 통해 Discord와 통신하며, TMDB API와 RAG, Ollama를 연동하여
 영화 정보를 검색하고 AI 답변을 생성하도록 개발하고 있습니다.
 
+사용자의 질문을 먼저 Vector Store에서 검색하고,
+관련 영화 정보가 없을 경우 TMDB API를 통해 영화를 검색한 후
+선택된 영화 정보를 Vector Store에 저장하여 이후 검색에 활용하는
+RAG 기반 영화 질의응답 구조를 구현했습니다.
+
 ### 시스템 구조
 
 ```text
 Discord
    │
+   │ !영화 오디세이
    ▼
 JDA
    │
    ▼
 Spring Boot
    │
-   ├──────────────► TMDB API
+   ▼
+RagService
+   │
+   ├──────────────► EmbeddingService
+   │                       │
+   │                       ▼
+   │                 질문 Embedding
    │
    ▼
-RAG / Vector Store
+VectorStoreService
    │
-   ▼
-Ollama
+   │ Cosine Similarity
    │
-   ▼
-LLM
+   ├── 관련 영화 존재 ──────────────┐
+   │                               │
+   │                               ▼
+   │                         영화 Context 생성
+   │                               │
+   │                               ▼
+   │                         OllamaService
    │
-   ▼
-AI Response
-   │
-   ▼
-Discord
+   └── 관련 영화 없음
+                │
+                ▼
+            MovieService
+                │
+                ▼
+             TMDB API
+                │
+                ▼
+          가장 적합한 영화 선택
+                │
+                ├────────► Vector Store 저장
+                │
+                ▼
+          영화 Context 생성
+                │
+                ▼
+          OllamaService
+                │
+                ▼
+          llama3.2 (LLM)
+                │
+                ▼
+            AI Response
+                │
+                ▼
+             Discord
+```
+
+### RAG 처리 흐름
+
+```text
+사용자 질문
+    │
+    ▼
+EmbeddingService
+    │
+    │ 질문 → Embedding Vector
+    ▼
+VectorStore 검색
+    │
+    │ Cosine Similarity
+    ▼
+유사도 0.80 이상?
+    │
+    ├── YES
+    │     │
+    │     ▼
+    │  저장된 영화 정보
+    │     │
+    │     ▼
+    │  영화 Context 생성
+    │     │
+    │     ▼
+    │  Ollama llama3.2
+    │
+    └── NO
+          │
+          ▼
+       TMDB 영화 검색
+          │
+          ▼
+      가장 적합한 영화 선택
+          │
+          ├──────► Vector Store 저장
+          │
+          ▼
+       영화 Context 생성
+          │
+          ▼
+      Ollama llama3.2
+          │
+          ▼
+        AI 답변
 ```
 
 ### 주요 기능
 
 * Discord 영화 질의응답
+* JDA를 이용한 Discord Bot 연동
 * TMDB API 영화 정보 검색
-* 영화 관련 문서 검색
-* RAG 기반 정보 검색
-* Vector Store를 이용한 문서 저장 및 검색
+* 영화 제목 기반 영화 검색 및 선택
+* 영화 정보 Embedding 생성
+* Vector Store를 이용한 영화 문서 저장 및 검색
+* Cosine Similarity 기반 영화 정보 검색
+* 유사도 임계값을 이용한 관련 영화 판단
+* RAG 기반 영화 정보 검색 및 Context 생성
 * Ollama 기반 로컬 LLM 연동
+* `llama3.2` 모델을 이용한 AI 답변 생성
 * Spring Boot REST API 구현
 
 ### Tech Stack
 
-* Java
+* Java 21
 * Spring Boot
 * JDA
 * Ollama
-* LLM
+* llama3.2
 * RAG
+* Embedding
 * Vector Store
+* Cosine Similarity
 * TMDB API
 * Maven
+
+### 주요 컴포넌트
+
+| 컴포넌트                   | 역할                                  |
+| ---------------------- | ----------------------------------- |
+| **RagService**         | 전체 RAG 처리 흐름 관리                     |
+| **EmbeddingService**   | 질문 및 영화 정보를 Embedding Vector로 변환    |
+| **VectorStoreService** | 영화 문서 저장 및 유사도 검색                   |
+| **SimilarityService**  | Cosine Similarity 계산                |
+| **MovieService**       | TMDB 영화 검색 및 영화 선택, Vector Store 저장 |
+| **TmdbService**        | TMDB API 통신                         |
+| **OllamaService**      | Ollama를 통한 LLM 답변 생성                |
+| **Discord Bot**        | Discord 메시지 수신 및 AI 답변 전달           |
 
 ### 주요 경험
 
 LLM을 단순히 호출하는 방식에서 벗어나
-영화 관련 데이터를 검색한 뒤 검색 결과를 LLM의 답변 생성에 활용하는
-RAG 구조를 직접 구현하고 있습니다.
+사용자의 질문을 Embedding Vector로 변환한 후
+Vector Store에서 관련 영화 정보를 검색하고,
+검색 결과를 LLM의 Context로 전달하는 RAG 구조를 직접 구현했습니다.
 
-또한 Discord → Spring Boot → AI 서버로 이어지는
-서비스 간 데이터 통신 구조를 직접 구성하며 백엔드 개발 경험을 확장하고 있습니다.
+Vector Store에 관련 영화 정보가 없는 경우에는
+TMDB API를 통해 영화를 검색하고, 검색 결과에서 질문과 가장 적합한 영화를 선택한 후
+해당 정보를 Vector Store에 저장하도록 구성했습니다.
+
+이를 통해 다음 요청부터 저장된 영화 정보를
+Vector Store 검색에 활용할 수 있도록 구성하여
+외부 영화 데이터와 Vector Store를 연계하는 구조를 구현했습니다.
+
+또한 Discord → JDA → Spring Boot → RAG → TMDB / Vector Store → Ollama로
+이어지는 서비스 간 데이터 처리 흐름을 직접 구성하며
+백엔드와 AI 서비스 연동 경험을 확장하고 있습니다.
+
+### RAG 검색 기준
+
+Vector Store 검색 시 영화 정보와 사용자 질문의
+Cosine Similarity를 계산하여 관련성을 판단합니다.
+
+현재는 **유사도 0.80 이상**인 경우에만
+Vector Store의 영화 정보를 관련 데이터로 판단하도록 구성했습니다.
+
+```java
+private static final double SIMILARITY_THRESHOLD = 0.80;
+```
+
+유사도가 기준보다 낮은 경우에는
+Vector Store의 데이터를 그대로 사용하지 않고
+TMDB API를 통해 영화 정보를 다시 검색하도록 구성했습니다.
+
+이를 통해 `인셉션`과 같은 질문에 저장된 `오디세이` 정보가
+잘못 사용되는 문제를 줄이고,
+질문과 충분히 관련된 영화 정보만 LLM의 Context로 전달하도록 구현했습니다.
 
 ### Repository
 
