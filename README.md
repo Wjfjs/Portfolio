@@ -328,10 +328,6 @@ Cosine Similarity를 계산하여 관련성을 판단합니다.
 현재는 **유사도 0.80 이상**인 경우에만
 Vector Store의 영화 정보를 관련 데이터로 판단하도록 구성했습니다.
 
-```java
-private static final double SIMILARITY_THRESHOLD = 0.80;
-```
-
 유사도가 기준보다 낮은 경우에는
 Vector Store의 데이터를 그대로 사용하지 않고
 TMDB API를 통해 영화 정보를 다시 검색하도록 구성했습니다.
