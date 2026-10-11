@@ -138,203 +138,383 @@ https://github.com/rmflsdl4/PortfolioProject.git
 
 ### 프로젝트 소개
 
-Discord에서 사용자의 영화 관련 질문을 받아
-영화 정보와 AI 기반 답변을 제공하는 Discord Bot입니다.
+Discord에서 사용자의 영화 관련 질문을 받아 TMDB 영화 정보와 RAG, Ollama를 활용해 답변을 제공하는 AI 영화 정보 봇입니다.
 
-Spring Boot를 백엔드 서버로 사용하고
-JDA를 통해 Discord와 통신하며, TMDB API와 RAG, Ollama를 연동하여
-영화 정보를 검색하고 AI 답변을 생성하도록 개발하고 있습니다.
+Java 21과 Spring Boot를 기반으로 백엔드 서버를 구축하고, JDA를 통해 Discord 메시지를 처리합니다. 사용자의 질문에 대해 메모리 기반 Vector Store를 먼저 검색하고, 관련 영화 정보가 없으면 TMDB API에서 영화를 검색하여 정보를 가져옵니다. 검색한 영화 정보는 Embedding으로 변환해 저장하고, 관련 Context를 Ollama의 `llama3.2` 모델에 전달하여 자연어 답변을 생성하도록 구현했습니다.
 
-사용자의 질문을 먼저 Vector Store에서 검색하고,
-관련 영화 정보가 없을 경우 TMDB API를 통해 영화를 검색한 후
-선택된 영화 정보를 Vector Store에 저장하여 이후 검색에 활용하는
-RAG 기반 영화 질의응답 구조를 구현했습니다.
+현재는 메모리 기반 Vector Store를 PostgreSQL과 pgvector를 활용한 영구 저장 및 벡터 검색 구조로 전환하는 작업을 진행하고 있습니다.
+
+### 프로젝트 목표
+
+- Discord 명령어를 통한 영화 정보 질의응답 구현
+- TMDB API를 이용한 영화 검색 및 정보 조회
+- Embedding 기반 영화 문서 저장 및 유사도 검색
+- RAG를 활용한 검색 결과 기반 답변 생성
+- Ollama의 `llama3.2` 모델을 이용한 로컬 LLM 연동
+- 검색 결과가 없을 때 TMDB API로 전환하는 Fallback 구조 구현
+- PostgreSQL과 pgvector를 활용한 벡터 데이터 영구 저장 기반 구축
+
+### 사용 예시
+
+명령어:
+
+```text
+!영화 오디세이
+```
+
+응답 예시:
+
+```text
+🎬 오디세이
+
+개봉일: 2026-08-05
+평점: 8.0
+
+줄거리:
+영화의 주요 줄거리 및 정보를 제공합니다.
+```
+
+※ 응답 내용은 형식을 설명하기 위한 예시입니다.
 
 ### 시스템 구조
+
+#### 현재 구현된 RAG 처리 흐름
 
 ```text
 Discord
    │
    │ !영화 오디세이
    ▼
-JDA
-   │
-   ▼
-Spring Boot
+DiscordBot (JDA)
    │
    ▼
 RagService
    │
-   ├──────────────► EmbeddingService
-   │                       │
-   │                       ▼
-   │                 질문 Embedding
+   ├── 영화 제목 검색
+   │       │
+   │       ├── 제목 일치
+   │       │      └── 영화 Context 생성
+   │       │
+   │       └── 제목 불일치
+   │              ▼
+   │         Embedding 검색
+   │              │
+   │              ├── 유사도 기준 충족
+   │              │      └── 영화 Context 생성
+   │              │
+   │              └── 관련 정보 없음
+   │                     ▼
+   │                 MovieService
+   │                     ▼
+   │                  TMDB API
+   │                     ▼
+   │                 영화 선택
+   │                     ▼
+   │               Embedding 생성
+   │                     ▼
+   │               Vector Store 저장
+   │                     ▼
+   │                Context 생성
    │
    ▼
-VectorStoreService
+OllamaService
    │
-   │ Cosine Similarity
+   ▼
+Ollama - llama3.2
    │
-   ├── 관련 영화 존재 ──────────────┐
-   │                               │
-   │                               ▼
-   │                         영화 Context 생성
-   │                               │
-   │                               ▼
-   │                         OllamaService
+   ▼
+자연어 답변
    │
-   └── 관련 영화 없음
-                │
-                ▼
-            MovieService
-                │
-                ▼
-             TMDB API
-                │
-                ▼
-          가장 적합한 영화 선택
-                │
-                ├────────► Vector Store 저장
-                │
-                ▼
-          영화 Context 생성
-                │
-                ▼
-          OllamaService
-                │
-                ▼
-          llama3.2 (LLM)
-                │
-                ▼
-            AI Response
-                │
-                ▼
-             Discord
+   ▼
+Discord
 ```
 
-### RAG 처리 흐름
+#### 향후 목표 구조
+
+```text
+Discord
+   ↓
+DiscordBot
+   ↓
+RagService
+   ↓
+VectorStoreService
+   ├── 영화 제목 검색
+   ├── pgvector 기반 유사도 검색
+   ├── 영화 문서 저장
+   └── 영화 정보 조회
+           ↓
+   PostgreSQL + pgvector
+           ↓
+      검색 결과 Context
+           ↓
+        OllamaService
+           ↓
+        llama3.2
+           ↓
+      Discord 답변
+```
+
+향후 메모리 기반으로 관리하던 영화 문서와 Embedding을 PostgreSQL에 저장하고, pgvector를 통해 데이터베이스에서 직접 유사도 검색을 수행하도록 개선할 계획입니다. 이를 통해 애플리케이션을 재시작한 뒤에도 영화 데이터와 Embedding을 유지할 수 있도록 하는 것이 목표입니다.
+
+### RAG 처리 과정
+
+#### 1. 영화 제목 검색
+
+사용자의 질문에서 영화 제목을 확인하고, Vector Store에 저장된 영화 제목과 비교합니다.
 
 ```text
 사용자 질문
-    │
-    ▼
-EmbeddingService
-    │
-    │ 질문 → Embedding Vector
-    ▼
-VectorStore 검색
-    │
-    │ Cosine Similarity
-    ▼
-유사도 0.80 이상?
-    │
-    ├── YES
-    │     │
-    │     ▼
-    │  저장된 영화 정보
-    │     │
-    │     ▼
-    │  영화 Context 생성
-    │     │
-    │     ▼
-    │  Ollama llama3.2
-    │
-    └── NO
-          │
-          ▼
-       TMDB 영화 검색
-          │
-          ▼
-      가장 적합한 영화 선택
-          │
-          ├──────► Vector Store 저장
-          │
-          ▼
-       영화 Context 생성
-          │
-          ▼
-      Ollama llama3.2
-          │
-          ▼
-        AI 답변
+    ↓
+영화 제목 정규화
+    ↓
+저장된 영화 제목과 비교
+    ↓
+제목 일치 결과 확인
 ```
+
+영화 제목 검색에서는 공백 및 대소문자 차이를 정규화하여 비교합니다. 제목이 일치하는 영화가 있으면 해당 영화 정보를 우선적으로 사용하고, 일치하는 결과가 없으면 Embedding 기반 검색을 수행합니다.
+
+#### 2. 사용자 질문 Embedding
+
+제목 검색으로 적절한 결과를 찾지 못하면 Embedding 모델을 이용해 사용자 질문을 벡터로 변환합니다.
+
+```text
+"우주를 배경으로 한 SF 영화"
+              ↓
+          Embedding
+              ↓
+    [0.12, -0.34, 0.56, ...]
+```
+
+Embedding은 질문의 의미를 벡터로 표현하여 저장된 영화 정보와 의미적 유사도를 비교하는 데 활용합니다.
+
+#### 3. Vector Store 검색
+
+질문 Embedding과 저장된 영화 Embedding 사이의 Cosine Similarity를 계산합니다.
+
+```text
+사용자 질문
+    ↓
+Embedding 생성
+    ↓
+Cosine Similarity 계산
+    ↓
+저장된 영화 벡터와 비교
+    ↓
+유사도 기준 적용
+    ↓
+관련 영화 정보 반환
+```
+
+현재는 애플리케이션 메모리에서 유사도를 계산합니다. 향후 pgvector를 적용하면 데이터베이스에서 벡터 검색을 수행하도록 전환할 계획입니다.
+
+### 유사도 임계값 개선
+
+초기에는 유사도 임계값을 `0.60`으로 설정했지만, 테스트 과정에서 질문과 직접적인 관련이 없는 영화가 검색 결과로 선택되는 문제가 발생했습니다.
+
+예를 들어 Vector Store에 `오디세이` 정보가 저장되어 있을 때 `인셉션`을 검색해도 유사도가 약 `0.65`로 계산되어 기존 영화 정보가 잘못 사용되는 현상이 있었습니다.
+
+초기 검색 결과:
+
+```text
+질문: 인셉션
+    ↓
+Vector Store 검색
+    ↓
+오디세이 similarity ≈ 0.659
+    ↓
+기준값 0.60 이상
+    ↓
+관련 영화로 잘못 판단
+```
+
+이 문제를 줄이기 위해 임계값을 `0.80`으로 변경했습니다.
+
+```java
+private static final double SIMILARITY_THRESHOLD = 0.80;
+```
+
+변경 후에는 유사도가 기준보다 낮은 검색 결과를 관련 정보로 사용하지 않고, TMDB API 검색으로 전환하도록 구성했습니다.
+
+```text
+사용자 질문
+    ↓
+영화 제목 검색
+    ├── 제목 일치 → 해당 영화 정보 사용
+    │
+    └── 제목 불일치
+            ↓
+       Embedding 검색
+            ↓
+      Similarity >= 0.80?
+            ├── YES → 관련 영화 정보 사용
+            └── NO  → TMDB 검색
+```
+
+이를 통해 가장 유사한 결과를 무조건 사용하는 대신, 설정한 관련성 기준을 충족하는 경우에만 기존 RAG 데이터를 활용하도록 개선했습니다.
+
+※ `0.80`은 프로젝트 테스트를 바탕으로 설정한 임계값이며, 모든 질문에 대한 정확성을 보장하는 절대적인 기준은 아닙니다. 실제 적정값은 데이터와 질문 유형에 따라 달라질 수 있습니다.
+
+### TMDB Fallback 처리
+
+Vector Store에서 적절한 영화 정보를 찾지 못하면 TMDB API를 통해 영화를 검색합니다.
+
+```text
+Vector Store 검색
+       ↓
+관련 영화 없음
+       ↓
+    TMDB API
+       ↓
+  영화 검색 결과
+       ↓
+  적합한 영화 선택
+       ↓
+   Embedding 생성
+       ↓
+  Vector Store 저장
+       ↓
+  영화 Context 생성
+       ↓
+      Ollama
+```
+
+처음 검색하는 영화는 TMDB에서 정보를 가져온 뒤 Embedding을 생성하여 Vector Store에 저장합니다. 이후 동일한 영화 정보가 필요한 요청에서는 저장된 데이터를 재사용할 수 있습니다.
+
+다만 현재 Vector Store는 메모리 기반이므로 애플리케이션을 재시작하면 저장된 데이터가 초기화됩니다. PostgreSQL 기반 영구 저장을 적용해 이러한 한계를 개선할 계획입니다.
+
+### Ollama 기반 답변 생성
+
+검색된 영화 정보를 Context로 구성하고, 사용자 질문과 함께 Ollama의 `llama3.2` 모델에 전달합니다.
+
+```text
+검색된 영화 정보
+       ↓
+  영화 Context 생성
+       ↓
+    OllamaService
+       ↓
+      Ollama
+       ↓
+     llama3.2
+       ↓
+    자연어 답변
+       ↓
+      Discord
+```
+
+이를 통해 LLM이 질문에만 의존해 답변하는 것이 아니라, 검색된 영화 정보를 참고하여 답변을 생성하도록 구성했습니다.
 
 ### 주요 기능
 
-* Discord 영화 질의응답
-* JDA를 이용한 Discord Bot 연동
-* TMDB API 영화 정보 검색
-* 영화 제목 기반 영화 검색 및 선택
-* 영화 정보 Embedding 생성
-* Vector Store를 이용한 영화 문서 저장 및 검색
-* Cosine Similarity 기반 영화 정보 검색
-* 유사도 임계값을 이용한 관련 영화 판단
-* RAG 기반 영화 정보 검색 및 Context 생성
-* Ollama 기반 로컬 LLM 연동
-* `llama3.2` 모델을 이용한 AI 답변 생성
-* Spring Boot REST API 구현
+- Discord `!영화` 명령어 처리
+- JDA 기반 Discord Bot 연동
+- TMDB API 영화 검색 및 정보 조회
+- 영화 제목 정규화 및 제목 기반 검색
+- 질문 및 영화 정보의 Embedding 생성
+- Vector Store 기반 문서 저장 및 검색
+- Cosine Similarity 기반 유사도 계산 및 정렬
+- 유사도 임계값을 이용한 관련성 판단
+- 검색 결과가 없을 때 TMDB로 전환하는 Fallback 처리
+- RAG 기반 영화 Context 생성
+- Ollama와 `llama3.2`를 이용한 답변 생성
+- Spring Boot REST API 개발
+- Docker 기반 PostgreSQL 및 pgvector 환경 구성
+- Spring JDBC와 `JdbcTemplate`을 이용한 DB 연동 기반 구축
+
+### 주요 클래스
+
+| 클래스 | 역할 |
+|---|---|
+| `DiscordBot` | Discord 메시지 수신, 명령어 처리 및 답변 전송 |
+| `RagService` | 제목 검색, 유사도 판단, Fallback 및 RAG 흐름 관리 |
+| `MovieService` | TMDB 검색 결과에서 영화 선택, Context 구성 및 영화 정보 저장 처리 |
+| `TmdbService` | TMDB API 통신 및 영화 검색 |
+| `EmbeddingService` | 사용자 질문과 영화 정보를 벡터로 변환 |
+| `VectorStoreService` | 메모리 기반 영화 문서 저장, 제목 검색 및 유사도 검색 |
+| `OllamaService` | Ollama를 통한 LLM 답변 생성 |
+
+### PostgreSQL 및 pgvector
+
+Vector Store의 영구 저장을 위해 PostgreSQL 17과 pgvector를 활용한 데이터베이스 환경을 구성하고 있습니다.
+
+#### Docker 기반 데이터베이스 환경
+
+```text
+Docker
+  └── PostgreSQL 17 + pgvector
+          └── moviebot 스키마
+                  └── movie_documents 테이블
+```
+
+Docker 컨테이너에서 PostgreSQL을 실행하여 로컬 개발 환경을 구성했으며, Spring Boot 애플리케이션에서 JDBC를 통한 데이터베이스 연결을 확인했습니다.
+
+#### 영화 문서 테이블
+
+현재 생성한 `moviebot.movie_documents` 테이블은 다음과 같은 구조입니다.
+
+| 컬럼 | 데이터 타입 | 설명 |
+|---|---|---|
+| `id` | `BIGSERIAL` | 기본 키 |
+| `title` | `VARCHAR(255)` | 영화 제목 |
+| `content` | `TEXT` | 영화 정보 및 줄거리 |
+| `embedding` | `VECTOR(768)` | 768차원 Embedding 벡터 |
+| `created_at` | `TIMESTAMP` | 데이터 생성 시각 |
+
+현재는 메모리 기반 Vector Store를 사용하고 있으며, PostgreSQL 테이블과 애플리케이션의 저장·검색 로직을 연동하여 영화 문서와 Embedding을 영구 저장하는 작업을 진행하고 있습니다.
+
+향후 `JdbcTemplate`을 활용한 데이터 CRUD와 pgvector 기반 유사도 검색을 연결하여 데이터 저장부터 검색까지 데이터베이스 중심으로 처리하는 것이 목표입니다.
 
 ### Tech Stack
 
-* Java 21
-* Spring Boot
-* JDA
-* Ollama
-* llama3.2
-* RAG
-* Embedding
-* Vector Store
-* Cosine Similarity
-* TMDB API
-* Maven
+| 구분 | 기술 |
+|---|---|
+| Language | Java 21 |
+| Framework | Spring Boot 4.1.0 |
+| Discord API | JDA |
+| Movie API | TMDB API |
+| LLM | Ollama, llama3.2 |
+| Embedding | Ollama 기반 Embedding 모델 |
+| RAG | Embedding, Vector Store |
+| Vector Search | Cosine Similarity, pgvector 전환 진행 중 |
+| Database | PostgreSQL 17 |
+| Database Access | Spring JDBC, JdbcTemplate |
+| HTTP Client | Spring WebClient |
+| Container | Docker |
+| Build | Maven |
+| IDE | VS Code |
 
-### 주요 컴포넌트
+### 주요 개발 경험
 
-| 컴포넌트                   | 역할                                  |
-| ---------------------- | ----------------------------------- |
-| **RagService**         | 전체 RAG 처리 흐름 관리                     |
-| **EmbeddingService**   | 질문 및 영화 정보를 Embedding Vector로 변환    |
-| **VectorStoreService** | 영화 문서 저장 및 유사도 검색                   |
-| **SimilarityService**  | Cosine Similarity 계산                |
-| **MovieService**       | TMDB 영화 검색 및 영화 선택, Vector Store 저장 |
-| **TmdbService**        | TMDB API 통신                         |
-| **OllamaService**      | Ollama를 통한 LLM 답변 생성                |
-| **Discord Bot**        | Discord 메시지 수신 및 AI 답변 전달           |
+**1. RAG 검색 흐름 직접 구현**
 
-### 주요 경험
+사용자 질문을 Embedding으로 변환하고, Vector Store에서 관련 영화 정보를 검색한 뒤 검색 결과를 LLM Context로 전달하는 RAG 구조를 구현했습니다.
 
-LLM을 단순히 호출하는 방식에서 벗어나
-사용자의 질문을 Embedding Vector로 변환한 후
-Vector Store에서 관련 영화 정보를 검색하고,
-검색 결과를 LLM의 Context로 전달하는 RAG 구조를 직접 구현했습니다.
+**2. 검색 품질 개선을 위한 임계값 적용**
 
-Vector Store에 관련 영화 정보가 없는 경우에는
-TMDB API를 통해 영화를 검색하고, 검색 결과에서 질문과 가장 적합한 영화를 선택한 후
-해당 정보를 Vector Store에 저장하도록 구성했습니다.
+테스트 과정에서 관련성이 낮은 영화가 검색되는 문제를 확인하고, Cosine Similarity 임계값을 조정하여 관련 정보가 부족할 때 TMDB 검색으로 전환하도록 개선했습니다.
 
-이를 통해 다음 요청부터 저장된 영화 정보를
-Vector Store 검색에 활용할 수 있도록 구성하여
-외부 영화 데이터와 Vector Store를 연계하는 구조를 구현했습니다.
+**3. 외부 API와 Vector Store 연계**
 
-또한 Discord → JDA → Spring Boot → RAG → TMDB / Vector Store → Ollama로
-이어지는 서비스 간 데이터 처리 흐름을 직접 구성하며
-백엔드와 AI 서비스 연동 경험을 확장하고 있습니다.
+Vector Store에 적절한 정보가 없으면 TMDB API에서 영화를 검색하고, 선택한 영화 정보를 Embedding하여 저장하도록 구성했습니다. 이를 통해 외부 데이터 검색과 내부 검색 데이터를 연결하는 구조를 구현했습니다.
 
-### RAG 검색 기준
+**4. 로컬 LLM 연동**
 
-Vector Store 검색 시 영화 정보와 사용자 질문의
-Cosine Similarity를 계산하여 관련성을 판단합니다.
+Ollama의 `llama3.2` 모델을 Spring Boot 서비스와 연동하고, 검색 결과를 Context로 전달하여 영화 관련 자연어 답변을 생성하도록 구현했습니다.
 
-현재는 **유사도 0.80 이상**인 경우에만
-Vector Store의 영화 정보를 관련 데이터로 판단하도록 구성했습니다.
+**5. 데이터 영구 저장을 위한 환경 구축**
 
-유사도가 기준보다 낮은 경우에는
-Vector Store의 데이터를 그대로 사용하지 않고
-TMDB API를 통해 영화 정보를 다시 검색하도록 구성했습니다.
+Docker 기반 PostgreSQL 17과 pgvector 환경을 구성하고, `moviebot` 스키마 및 영화 문서 테이블을 생성했습니다. Spring JDBC를 통한 DB 연결을 확인했으며, 현재 메모리 기반 Vector Store를 데이터베이스 기반 저장·검색 구조로 전환하고 있습니다.
 
-이를 통해 `인셉션`과 같은 질문에 저장된 `오디세이` 정보가
-잘못 사용되는 문제를 줄이고,
-질문과 충분히 관련된 영화 정보만 LLM의 Context로 전달하도록 구현했습니다.
+### 향후 개선 계획
+
+- PostgreSQL을 활용한 영화 문서 및 Embedding 영구 저장
+- `JdbcTemplate` 기반 영화 데이터 CRUD 구현
+- pgvector 기반 데이터베이스 벡터 유사도 검색 적용
+- 애플리케이션 재시작 후에도 저장 데이터 유지
+- 제목 검색과 벡터 검색의 통합 및 검색 정확도 개선
+- 다양한 질문을 활용한 유사도 임계값 검증
 
 ### Repository
 
