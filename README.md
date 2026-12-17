@@ -230,6 +230,14 @@ https://github.com/Wjfjs/movie-bot
 CPU, RAM, GPU, 디스크 상태와 **무선 기기(키보드·마우스·게임 패드 등)의 배터리**를 보여주는 Windows 프로그램입니다.
 트레이에 상주하며, 다른 창 위에 오버레이로 값을 띄울 수 있습니다. 설치 파일(`Setup.exe`)과 앱 안의 업데이트 기능까지 갖춰 **GitHub Releases로 배포**했습니다.
 
+### 화면
+
+| 주 창 | 오버레이 |
+|:---:|:---:|
+| <img src="Claude_Code_포트폴리오/images/pcinfo-main.png" width="420" alt="CPU, RAM, GPU, 디스크 활동률과 무선 기기 배터리를 카드로 보여주는 PCInfo 주 창"> | <img src="Claude_Code_포트폴리오/images/pcinfo-overlay.png" width="260" alt="CPU, RAM, GPU 사용률과 GPU 온도, 무선 키보드 배터리를 보여주는 오버레이"> |
+
+※ CPU·GPU 모델명과 운영체제 정보는 가렸습니다.
+
 ### 주요 기능
 
 - CPU, RAM, GPU 사용률 / GPU 온도 / 디스크 용량과 활동률 표시
