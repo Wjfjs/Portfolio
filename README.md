@@ -81,7 +81,7 @@ PostgreSQL과 Oracle을 활용한 데이터베이스 설계 및 데이터 처리
 | 1 | [CineChat (Discord Movie Bot)](#1-cinechat--ai-영화-정보-봇-discord-movie-bot) | 2026.08 ~ 진행 중 | 개인 | 💬 ChatGPT(무료)로 시작 → 🤖 Claude Code |
 | 2 | [PCInfo](#2-pcinfo--windows-시스템-모니터) | 2026.11 ~ 2026.12 | 개인 | 🤖 Claude Code |
 | 3 | [WebCal](#3-webcal--tdd--e2e-학습-프로젝트) | 2026.12 | 개인 | 🤖 Claude Code |
-| 4 | 해외 배송 관리 웹 서비스 | 2025.06 ~ 2025.10 | 팀 | 🧑‍💻 Claude Code 미사용 |
+| 4 | 해외 배송 관리 웹 서비스 | 2025.04 ~ 2025.10 | 팀 | 🧑‍💻 Claude Code 미사용 |
 | 5 | 광주대학교 캠퍼스 가이드 AI - GuBot | 2024.11 ~ 2025.06 | 팀 | 🧑‍💻 Claude Code 미사용 |
 | 6 | AI 건물 균열 검사 | 2023.09 ~ 2023.11 | 팀 | 🧑‍💻 Claude Code 미사용 |
 | 7 | 영화 정보 사이트 | 대학교 2~3학년 | 개인 → 팀 | 🧑‍💻 Claude Code 미사용 |
@@ -361,7 +361,7 @@ Claude Code를 사용하기 이전에 개발한 프로젝트입니다.
 
 ## 4. 해외 배송 관리 웹 서비스
 
-**팀 프로젝트 | 2025.06 ~ 2025.10**
+**팀 프로젝트 | 2025.04 ~ 2025.10**
 
 > 🧑‍💻 **Claude Code 미사용**
 
