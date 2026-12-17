@@ -94,6 +94,8 @@ PostgreSQL과 Oracle을 활용한 데이터베이스 설계 및 데이터 처리
 
 # Part 1. 🤖 Claude Code를 활용한 프로젝트
 
+> 📑 이 프로젝트들만 따로 정리한 발표 자료: [Claude_Code_포트폴리오/윤희혁_ClaudeCode_포트폴리오.pptx](Claude_Code_포트폴리오/윤희혁_ClaudeCode_포트폴리오.pptx)
+
 AI 코딩 도구와 함께 개발한 프로젝트입니다. 코드를 작성하는 속도를 높이는 데 그치지 않고,
 **설계 문서 · 테스트 · CI**로 결과물을 검증하는 개발 방식을 연습하는 데 중점을 두었습니다.
 
