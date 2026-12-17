@@ -8,6 +8,9 @@ PostgreSQL과 Oracle을 활용한 데이터베이스 설계 및 데이터 처리
 또한 LLM, RAG, Ollama 등의 기술을 활용하여 AI 서비스를 개발하며
 기존 웹 서비스에 AI 기술을 적용하는 것에도 관심을 가지고 있습니다.
 
+최근에는 **ChatGPT와 Claude Code 같은 AI 코딩 도구를 개발 과정에 활용**하고 있습니다.
+이 포트폴리오에서는 어떤 프로젝트를 AI 도구로 개발했는지 **프로젝트마다 구분해서 표시**했습니다.
+
 ---
 
 ## 🛠️ Tech Stack
@@ -16,12 +19,13 @@ PostgreSQL과 Oracle을 활용한 데이터베이스 설계 및 데이터 처리
 
 * Java
 * Spring Boot
+* C# / .NET
 * Node.js
 * REST API
 
 ### Database
 
-* PostgreSQL
+* PostgreSQL (pgvector)
 * MySQL
 * Oracle
 
@@ -39,22 +43,317 @@ PostgreSQL과 Oracle을 활용한 데이터베이스 설계 및 데이터 처리
 * CSS
 * JavaScript
 * React
+* Windows Forms
+
+### Test / DevOps
+
+* JUnit 5 / xUnit
+* Playwright (E2E)
+* TDD
+* GitHub Actions (CI / Release)
+* Docker
 
 ### Tools & Environment
 
 * Git / GitHub
 * SVN
-* Maven
+* Maven / Gradle
 * AWS
 * Jupyter Notebook
+* **AI 코딩 도구: Claude Code, ChatGPT (무료 버전)**
+
+---
+
+# 🤖 개발 방식 표기
+
+프로젝트마다 아래 표시로 AI 코딩 도구를 사용했는지 구분했습니다.
+
+| 표시 | 의미 |
+|---|---|
+| 🤖 **Claude Code 활용** | Claude Code를 사용해 개발한 프로젝트 |
+| 💬 **ChatGPT(무료 버전)로 시작** | ChatGPT 무료 버전으로 개발을 시작한 프로젝트 |
+| 🧑‍💻 **Claude Code 미사용** | Claude Code 없이 개발한 프로젝트 |
+
+## 한눈에 보기
+
+| # | 프로젝트 | 기간 | 유형 | 개발 방식 |
+|---|---|---|---|---|
+| 1 | [CineChat (Discord Movie Bot)](#1-cinechat--ai-영화-정보-봇-discord-movie-bot) | 2026.08 ~ 진행 중 | 개인 | 💬 ChatGPT(무료)로 시작 → 🤖 Claude Code |
+| 2 | [PCInfo](#2-pcinfo--windows-시스템-모니터) | 2026.11 ~ 2026.12 | 개인 | 🤖 Claude Code |
+| 3 | [WebCal](#3-webcal--tdd--e2e-학습-프로젝트) | 2026.12 | 개인 | 🤖 Claude Code |
+| 4 | 해외 배송 관리 웹 서비스 | 2025.06 ~ 2025.10 | 팀 | 🧑‍💻 Claude Code 미사용 |
+| 5 | 광주대학교 캠퍼스 가이드 AI - GuBot | 2024.11 ~ 2025.06 | 팀 | 🧑‍💻 Claude Code 미사용 |
+| 6 | AI 건물 균열 검사 | 2023.09 ~ 2023.11 | 팀 | 🧑‍💻 Claude Code 미사용 |
+| 7 | 영화 정보 사이트 | 대학교 2~3학년 | 개인 → 팀 | 🧑‍💻 Claude Code 미사용 |
+| 8 | 빅데이터를 활용한 범죄 발생 통계 분석 | - | 개인 | 🧑‍💻 Claude Code 미사용 |
+| 9 | YOLOv8 기반 교통 관리 시스템 | - | 팀 | 🧑‍💻 Claude Code 미사용 |
 
 ---
 
 # 📂 Projects
 
-## 1. 해외 배송 관리 웹 서비스
+# Part 1. 🤖 Claude Code를 활용한 프로젝트
+
+AI 코딩 도구와 함께 개발한 프로젝트입니다. 코드를 작성하는 속도를 높이는 데 그치지 않고,
+**설계 문서 · 테스트 · CI**로 결과물을 검증하는 개발 방식을 연습하는 데 중점을 두었습니다.
+
+## 1. CineChat | AI 영화 정보 봇 (Discord Movie Bot)
+
+**개인 프로젝트 | 2026.08 ~ 진행 중**
+
+> 💬 **ChatGPT(무료 버전)로 시작** → 🤖 **Claude Code로 확장·개선**
+>
+> 2026.08 프로젝트를 시작할 때는 **ChatGPT 무료 버전**의 도움을 받아 Discord 연동, 임베딩 생성, 메모리 기반 Vector Store, TMDB Fallback 같은 기본 RAG 구조를 만들었습니다.
+> 이후 **Claude Code**를 사용해 응답 속도 개선, 모델 교체, 웹 채팅 화면, 대화 맥락 추론, 추천·작품 목록 기능, 지어낸 답변 방지, 단위 테스트 추가 등을 진행했습니다. (커밋 기록: 2026.12.15)
+
+### 프로젝트 소개
+
+디스코드와 웹에서 영화 이야기를 나누듯 묻고 답하는 **RAG 기반 AI 챗봇**입니다.
+"인셉션 몇 시간이야?", "감독은 누구야?", "그럼 기생충은?"처럼 이어서 물어도 대화의 맥락을 이해하고 답합니다.
+
+TMDB의 영화 정보를 PostgreSQL(pgvector)에 저장해 검색하고, 내 PC에서 실행되는 LLM(Ollama)이 답변을 만듭니다.
+작은 LLM이 사실을 지어내는 문제를 줄이기 위해 **사실은 코드가, 문장은 LLM이** 맡도록 설계했습니다.
+
+### 핵심 요약
+
+- **RAG**: 제목 검색 → 벡터 검색 → TMDB 검색을 단계적으로 연결
+- **대화 맥락 추론**: 코드 규칙과 LLM을 함께 사용해 제목 없는 질문도 이해
+- **지어낸 답변 방지**: 답이 정해진 질문은 저장된 값으로 답하고, 근거 없는 작품 이름은 제거
+- **TMDB 호출 감소**: 질문 하나당 최대 81번 → 5번
+- **영구 저장**: 메모리 기반 Vector Store → PostgreSQL + pgvector 전환 완료
+- **웹 + 디스코드**: 같은 대화 로직을 공유하는 웹 채팅 화면과 Discord 봇
+- **테스트**: 자동 테스트 75개
+
+### 주요 기능
+
+- **이어지는 대화**: 한 번 이야기한 영화를 기억해 제목을 다시 말하지 않아도 답변
+- **영화 정보**: 감독, 출연진과 배역, 개봉일, 상영 시간, 평점, 장르, 줄거리
+- **영화 추천**: 장르, 소재, 비슷한 영화로 추천 (TMDB 정보 기반)
+- **내용으로 찾기**: 제목을 몰라도 내용을 설명하면 저장된 영화에서 검색
+- **감독·배우 작품**: TMDB의 실제 작품 목록으로 답변
+- **자동 저장**: 처음 묻는 영화는 TMDB에서 찾아 DB에 저장하고 재사용
+- **웹 채팅 화면**: 포스터·평점 카드, 최근 대화 저장과 삭제, 모바일 화면 지원
+
+### 시스템 구조
+
+```text
+   Discord                  웹 브라우저
+      │                         │  POST /api/chat
+      ▼                         ▼
+  DiscordBot              ChatController
+      │                         │
+      │                    ChatService (영화 카드)
+      └───────────┬─────────────┘
+                  ▼
+         ConversationService ──── 이전 대화로 어떤 영화인지 파악
+                  │
+      ┌───────────┼──────────────────┐
+      ▼           ▼                  ▼
+ Filmography   RagService ───▶ Recommendation
+   Service        │               Service
+      │           ├──▶ VectorStoreService ──▶ PostgreSQL + pgvector
+      │           ├──▶ MovieFactAnswer (저장된 값으로 답변)
+      │           └──▶ OllamaService ───────▶ Ollama
+      └───────────┴──▶ TMDB API
+```
+
+### 문제 해결 과정
+
+**1. LLM이 사실을 지어내는 문제**
+
+작은 모델이 감독이 만들지 않은 영화를 만들었다고 답하거나 상영 시간을 잘못 비교했습니다. 프롬프트만으로는 막기 어려워 역할을 나눴습니다.
+
+- 답이 정해진 질문은 코드가 저장된 값이나 TMDB 목록으로 답변
+- LLM은 줄거리·소개처럼 글을 만드는 일에만 사용
+- LLM 답변에 근거 없는 작품 이름이 있으면 `AnswerGuard`가 해당 문장을 제거
+
+**2. 관련 없는 영화가 검색되는 문제**
+
+처음에는 유사도 기준값을 `0.60`으로 설정했는데, "인셉션"을 물어도 "오디세이"(유사도 약 0.659)가 검색됐습니다.
+`0.80`으로 올려도 한국어 질문을 제대로 구분하지 못해, 임베딩 모델을 `nomic-embed-text`에서 `embeddinggemma`로 바꾸고 기준값을 `0.38`로 다시 정했습니다.
+
+※ 기준값은 모델마다 다르며, `0.38`은 이 프로젝트에서 테스트해 정한 값입니다.
+
+**3. TMDB를 너무 많이 호출하는 문제**
+
+검색된 모든 영화를 상세 조회하던 것을 선택한 한 편만 조회하도록 바꿔, 질문 하나당 호출을 최대 81번에서 5번으로 줄였습니다.
+
+**4. 저장한 영화가 사라지는 문제**
+
+메모리에 저장하던 영화와 벡터를 PostgreSQL + pgvector로 옮겨 재시작 후에도 유지되도록 했습니다.
+
+**5. 로그인 없는 서비스를 외부에 여는 문제**
+
+웹 화면에 로그인이 없어 인터넷에 그대로 공개하면 누구나 AI와 DB를 쓸 수 있었습니다.
+Tailscale로 초대한 사람의 기기에서만 접속하게 하고, 웹 화면 포트만 열었으며, 개발용 테스트 API는 기본으로 껐습니다.
+
+### 개발 방식과 도구
+
+| 시기 | 도구 | 주요 작업 |
+|---|---|---|
+| 2026.08 ~ 2026.10 | 💬 ChatGPT (무료 버전) | 프로젝트 골격, Discord(JDA) 연동, 임베딩·Vector Store, 제목/유사도 검색, TMDB Fallback, PostgreSQL + pgvector 연결 |
+| 2026.12 ~ | 🤖 Claude Code | 문제점 수정, 응답 시간 개선, 답변 모델 교체, 웹 채팅 화면, 대화 맥락 추론, 추천·작품 목록, 지어낸 답변 방지, 테스트 추가, 외부 접속 설정 |
+
+### Tech Stack
+
+| 구분 | 기술 |
+|---|---|
+| Language | Java 21 |
+| Framework | Spring Boot 4.1.0 |
+| Discord | JDA 6.1.2 |
+| Movie API | TMDB API |
+| LLM | Ollama - `gemma3:4b` (초기 `llama3.2`) |
+| Embedding | Ollama - `embeddinggemma` 768차원 (초기 `nomic-embed-text`) |
+| Database | PostgreSQL + pgvector |
+| Database Access | Spring JDBC (`JdbcTemplate`) |
+| HTTP Client | Spring WebClient |
+| Web | HTML, CSS, JavaScript |
+| 외부 접속 | Tailscale Serve |
+| Build / Test | Maven, JUnit |
+
+### Repository
+
+https://github.com/Wjfjs/movie-bot
+
+---
+
+## 2. PCInfo | Windows 시스템 모니터
+
+**개인 프로젝트 | 2026.11 ~ 2026.12**
+
+> 🤖 **Claude Code 활용**
+
+### 프로젝트 소개
+
+CPU, RAM, GPU, 디스크 상태와 **무선 기기(키보드·마우스·게임 패드 등)의 배터리**를 보여주는 Windows 프로그램입니다.
+트레이에 상주하며, 다른 창 위에 오버레이로 값을 띄울 수 있습니다. 설치 파일(`Setup.exe`)과 앱 안의 업데이트 기능까지 갖춰 **GitHub Releases로 배포**했습니다.
+
+### 주요 기능
+
+- CPU, RAM, GPU 사용률 / GPU 온도 / 디스크 용량과 활동률 표시
+- 블루투스 기기, Lofree Hypace, TITAN GP7, 유선 Xbox 컨트롤러의 연결 방식과 배터리 표시
+- 항상 위에 떠 있는 오버레이 (모니터, 위치, 크기, 불투명도, 표시 항목 조절)
+- 트레이 상주와 Windows 시작 시 자동 실행
+- 무선 기기 표시 이름 변경
+- 설치 파일과 앱 안 업데이트 (새 버전 자동 확인은 설정에서 켤 때만 동작)
+- 사용 정보를 수집하거나 보내지 않음
+
+### 구조
+
+```text
+PCInfo.Windows  ── 센서·기기 수집 (WMI, PDH, HID, 블루투스)
+      │  주기마다 호출
+      ▼
+PCInfo.Core     ── Scheduler (주기, 일시 정지, 실패 격리) → MetricStore (최신 값)
+      │  Changed
+      ▼
+PCInfo.App      ── 트레이, 오버레이, 설정 창 (WinForms)
+PCInfo.Tests    ── xUnit 단위 테스트
+```
+
+- 하드웨어에 의존하는 코드(`Windows`)와 순수 로직(`Core`)을 분리해 Core를 테스트로 검증
+- 센서 하나가 실패해도 나머지는 계속 갱신되도록 실패를 격리
+
+### 개발 방식 (Claude Code)
+
+- **설계 문서 우선**: `docs/DESIGN.md`, `docs/DESIGN-v2.md`에 구조와 설계 이유를 먼저 정리하고, 마일스톤(M0 ~ M7) 단위로 구현
+- **브랜치 기반 개발**: feature 브랜치 → 릴리스 브랜치 → Pull Request로 병합
+- **CI / 릴리스 자동화**: GitHub Actions로 테스트와 릴리스 파일 빌드·업로드
+- **변경 이력 관리**: Keep a Changelog 형식과 유의적 버전(v1.0.0, v1.1.0)
+- **하지 않기로 한 것도 기록**: CPU 온도는 조사 결과를 남기고 보류, 다른 제조사 동글 지원은 기기가 생길 때로 연기
+
+### Tech Stack
+
+| 구분 | 기술 |
+|---|---|
+| Language | C#, .NET 10 |
+| UI | Windows Forms |
+| 시스템 정보 | WMI (`System.Management`), PDH(성능 카운터), HID |
+| 설치·업데이트 | Velopack |
+| 버전 관리 | MinVer |
+| Test | xUnit |
+| CI / CD | GitHub Actions |
+
+### Repository
+
+https://github.com/Wjfjs/PCInfo
+
+---
+
+## 3. WebCal | TDD · E2E 학습 프로젝트
+
+**개인 프로젝트 | 2026.12**
+
+> 🤖 **Claude Code 활용** (저장소에 `CLAUDE.md`로 작업 원칙을 정의)
+
+### 프로젝트 소개
+
+로컬에서 실행하는 웹 계산기입니다. 기능 자체보다 **설계 문서 → 테스트 → 구현** 순서의 개발 과정을 연습하고 기록하는 데 목적을 둔 학습 프로젝트로, **TDD와 브라우저 E2E 테스트**를 전 과정에 적용했습니다.
+
+- 사칙연산, 나머지, 괄호, 단항 음수, 소수, 계산 기록, 키보드 입력 지원
+- `BigDecimal` 기반이라 `0.1 + 0.2 = 0.3`처럼 부동소수 오차가 없음
+- 계산 로직은 서버(Spring Boot)가 담당하고, 화면은 빌드 도구 없는 정적 HTML/CSS/JS
+
+### 개발 방식 (Claude Code + TDD)
+
+Claude Code가 지켜야 할 작업 원칙을 `CLAUDE.md`에 정해 두고 진행했습니다.
+
+- **TDD 필수**: 실패하는 테스트 작성(Red) → 최소 구현(Green) → 통과 상태에서만 정리(Refactor)
+- **문서 동기화**: 기능이 바뀌면 `DESIGN.md`와 `TDD.md`를 같은 변경에서 갱신
+- **테스트 계층**: 단위 → `@WebMvcTest` 슬라이스 → `@SpringBootTest` 통합 → Playwright E2E
+- **테스트 목록 관리**: 번호와 상태로 `TDD.md`에 기록하고 그 순서대로 구현
+
+### 테스트에서 배운 점
+
+- 앱을 일부러 깨뜨려 E2E가 실제로 실패하는지 확인한 뒤 원복해, 테스트가 통과만 하는 것이 아님을 검증
+- E2E가 UI 결함을 발견: "=" 응답을 기다리는 사이 식을 고치면 **늦게 도착한 결과가 입력을 덮어쓰는 문제**가 있었고, 오래된 응답을 버리도록 수정
+- 처음부터 통과한 테스트는 새 동작 검증이 아니라 통합 확인용이라는 점을 문서에 구분해 기록
+
+### 설계 요약
+
+```text
+Browser (index.html + app.js)
+   │  POST /api/calculate
+   ▼
+CalculatorController ─► CalculatorService ─► ExpressionParser (engine)
+                              └────────────► HistoryStore (인메모리, 최대 50건)
+```
+
+| 메서드 | 경로 | 설명 |
+|---|---|---|
+| POST | `/api/calculate` | 식을 계산하고 성공 시 기록에 추가 |
+| GET | `/api/history` | 계산 기록 조회 (최신순) |
+| DELETE | `/api/history` | 계산 기록 삭제 |
+
+- `engine` 패키지는 Spring에 의존하지 않는 순수 Java로, 가장 빠른 단위 테스트의 대상
+- 오류는 `CalculationException(ErrorCode)`로 표현하고 API에서 `400 {code, message}`로 변환
+- 계산 기록의 영구 저장(H2 또는 파일)은 보류 (착수하면 테스트부터 추가)
+
+### Tech Stack
+
+| 구분 | 기술 |
+|---|---|
+| Language | Java 21 |
+| Framework | Spring Boot 4.2 |
+| Build | Gradle (Kotlin DSL) |
+| Frontend | HTML, CSS, JavaScript |
+| Test | JUnit 5, Spring MockMvc, Playwright (E2E, 7개 시나리오) |
+
+### Repository
+
+https://github.com/Wjfjs/WebCal
+
+---
+
+# Part 2. 🧑‍💻 Claude Code 없이 개발한 프로젝트
+
+Claude Code를 사용하기 이전에 개발한 프로젝트입니다.
+
+## 4. 해외 배송 관리 웹 서비스
 
 **팀 프로젝트 | 2025.06 ~ 2025.10**
+
+> 🧑‍💻 **Claude Code 미사용**
 
 ### 프로젝트 소개
 
@@ -84,11 +383,11 @@ PostgreSQL을 활용하여 배송 및 자재 데이터를 관리했습니다.
 실제 업무에서 사용되는 서비스 개발에 참여하면서
 백엔드 API 설계 및 데이터베이스 연동 경험을 쌓았습니다.
 
----
-
-## 2. 광주대학교 캠퍼스 가이드 AI - GuBot
+## 5. 광주대학교 캠퍼스 가이드 AI - GuBot
 
 **팀 프로젝트 | 2024.11 ~ 2025.06**
+
+> 🧑‍💻 **Claude Code 미사용**
 
 ### 프로젝트 소개
 
@@ -130,401 +429,11 @@ Spring Boot를 활용하여 API 및 서비스 기능을 구현했습니다.
 
 https://github.com/rmflsdl4/PortfolioProject.git
 
----
-
-## 3. Discord Movie Bot
-
-**개인 프로젝트 | 2026.08 ~ 진행 중**
-
-### 프로젝트 소개
-
-Discord에서 사용자의 영화 관련 질문을 받아 TMDB 영화 정보와 RAG, Ollama를 활용해 답변을 제공하는 AI 영화 정보 봇입니다.
-
-Java 21과 Spring Boot를 기반으로 백엔드 서버를 구축하고, JDA를 통해 Discord 메시지를 처리합니다. 사용자의 질문에 대해 메모리 기반 Vector Store를 먼저 검색하고, 관련 영화 정보가 없으면 TMDB API에서 영화를 검색하여 정보를 가져옵니다. 검색한 영화 정보는 Embedding으로 변환해 저장하고, 관련 Context를 Ollama의 `llama3.2` 모델에 전달하여 자연어 답변을 생성하도록 구현했습니다.
-
-현재는 메모리 기반 Vector Store를 PostgreSQL과 pgvector를 활용한 영구 저장 및 벡터 검색 구조로 전환하는 작업을 진행하고 있습니다.
-
-### 프로젝트 목표
-
-- Discord 명령어를 통한 영화 정보 질의응답 구현
-- TMDB API를 이용한 영화 검색 및 정보 조회
-- Embedding 기반 영화 문서 저장 및 유사도 검색
-- RAG를 활용한 검색 결과 기반 답변 생성
-- Ollama의 `llama3.2` 모델을 이용한 로컬 LLM 연동
-- 검색 결과가 없을 때 TMDB API로 전환하는 Fallback 구조 구현
-- PostgreSQL과 pgvector를 활용한 벡터 데이터 영구 저장 기반 구축
-
-### 사용 예시
-
-명령어:
-
-```text
-!영화 오디세이
-```
-
-응답 예시:
-
-```text
-🎬 오디세이
-
-개봉일: 2026-08-05
-평점: 8.0
-
-줄거리:
-영화의 주요 줄거리 및 정보를 제공합니다.
-```
-
-※ 응답 내용은 형식을 설명하기 위한 예시입니다.
-
-### 시스템 구조
-
-#### 현재 구현된 RAG 처리 흐름
-
-```text
-Discord
-   │
-   │ !영화 오디세이
-   ▼
-DiscordBot (JDA)
-   │
-   ▼
-RagService
-   │
-   ├── 영화 제목 검색
-   │       │
-   │       ├── 제목 일치
-   │       │      └── 영화 Context 생성
-   │       │
-   │       └── 제목 불일치
-   │              ▼
-   │         Embedding 검색
-   │              │
-   │              ├── 유사도 기준 충족
-   │              │      └── 영화 Context 생성
-   │              │
-   │              └── 관련 정보 없음
-   │                     ▼
-   │                 MovieService
-   │                     ▼
-   │                  TMDB API
-   │                     ▼
-   │                 영화 선택
-   │                     ▼
-   │               Embedding 생성
-   │                     ▼
-   │               Vector Store 저장
-   │                     ▼
-   │                Context 생성
-   │
-   ▼
-OllamaService
-   │
-   ▼
-Ollama - llama3.2
-   │
-   ▼
-자연어 답변
-   │
-   ▼
-Discord
-```
-
-#### 향후 목표 구조
-
-```text
-Discord
-   ↓
-DiscordBot
-   ↓
-RagService
-   ↓
-VectorStoreService
-   ├── 영화 제목 검색
-   ├── pgvector 기반 유사도 검색
-   ├── 영화 문서 저장
-   └── 영화 정보 조회
-           ↓
-   PostgreSQL + pgvector
-           ↓
-      검색 결과 Context
-           ↓
-        OllamaService
-           ↓
-        llama3.2
-           ↓
-      Discord 답변
-```
-
-향후 메모리 기반으로 관리하던 영화 문서와 Embedding을 PostgreSQL에 저장하고, pgvector를 통해 데이터베이스에서 직접 유사도 검색을 수행하도록 개선할 계획입니다. 이를 통해 애플리케이션을 재시작한 뒤에도 영화 데이터와 Embedding을 유지할 수 있도록 하는 것이 목표입니다.
-
-### RAG 처리 과정
-
-#### 1. 영화 제목 검색
-
-사용자의 질문에서 영화 제목을 확인하고, Vector Store에 저장된 영화 제목과 비교합니다.
-
-```text
-사용자 질문
-    ↓
-영화 제목 정규화
-    ↓
-저장된 영화 제목과 비교
-    ↓
-제목 일치 결과 확인
-```
-
-영화 제목 검색에서는 공백 및 대소문자 차이를 정규화하여 비교합니다. 제목이 일치하는 영화가 있으면 해당 영화 정보를 우선적으로 사용하고, 일치하는 결과가 없으면 Embedding 기반 검색을 수행합니다.
-
-#### 2. 사용자 질문 Embedding
-
-제목 검색으로 적절한 결과를 찾지 못하면 Embedding 모델을 이용해 사용자 질문을 벡터로 변환합니다.
-
-```text
-"우주를 배경으로 한 SF 영화"
-              ↓
-          Embedding
-              ↓
-    [0.12, -0.34, 0.56, ...]
-```
-
-Embedding은 질문의 의미를 벡터로 표현하여 저장된 영화 정보와 의미적 유사도를 비교하는 데 활용합니다.
-
-#### 3. Vector Store 검색
-
-질문 Embedding과 저장된 영화 Embedding 사이의 Cosine Similarity를 계산합니다.
-
-```text
-사용자 질문
-    ↓
-Embedding 생성
-    ↓
-Cosine Similarity 계산
-    ↓
-저장된 영화 벡터와 비교
-    ↓
-유사도 기준 적용
-    ↓
-관련 영화 정보 반환
-```
-
-현재는 애플리케이션 메모리에서 유사도를 계산합니다. 향후 pgvector를 적용하면 데이터베이스에서 벡터 검색을 수행하도록 전환할 계획입니다.
-
-### 유사도 임계값 개선
-
-초기에는 유사도 임계값을 `0.60`으로 설정했지만, 테스트 과정에서 질문과 직접적인 관련이 없는 영화가 검색 결과로 선택되는 문제가 발생했습니다.
-
-예를 들어 Vector Store에 `오디세이` 정보가 저장되어 있을 때 `인셉션`을 검색해도 유사도가 약 `0.65`로 계산되어 기존 영화 정보가 잘못 사용되는 현상이 있었습니다.
-
-초기 검색 결과:
-
-```text
-질문: 인셉션
-    ↓
-Vector Store 검색
-    ↓
-오디세이 similarity ≈ 0.659
-    ↓
-기준값 0.60 이상
-    ↓
-관련 영화로 잘못 판단
-```
-
-이 문제를 줄이기 위해 임계값을 `0.80`으로 변경했습니다.
-
-```java
-private static final double SIMILARITY_THRESHOLD = 0.80;
-```
-
-변경 후에는 유사도가 기준보다 낮은 검색 결과를 관련 정보로 사용하지 않고, TMDB API 검색으로 전환하도록 구성했습니다.
-
-```text
-사용자 질문
-    ↓
-영화 제목 검색
-    ├── 제목 일치 → 해당 영화 정보 사용
-    │
-    └── 제목 불일치
-            ↓
-       Embedding 검색
-            ↓
-      Similarity >= 0.80?
-            ├── YES → 관련 영화 정보 사용
-            └── NO  → TMDB 검색
-```
-
-이를 통해 가장 유사한 결과를 무조건 사용하는 대신, 설정한 관련성 기준을 충족하는 경우에만 기존 RAG 데이터를 활용하도록 개선했습니다.
-
-※ `0.80`은 프로젝트 테스트를 바탕으로 설정한 임계값이며, 모든 질문에 대한 정확성을 보장하는 절대적인 기준은 아닙니다. 실제 적정값은 데이터와 질문 유형에 따라 달라질 수 있습니다.
-
-### TMDB Fallback 처리
-
-Vector Store에서 적절한 영화 정보를 찾지 못하면 TMDB API를 통해 영화를 검색합니다.
-
-```text
-Vector Store 검색
-       ↓
-관련 영화 없음
-       ↓
-    TMDB API
-       ↓
-  영화 검색 결과
-       ↓
-  적합한 영화 선택
-       ↓
-   Embedding 생성
-       ↓
-  Vector Store 저장
-       ↓
-  영화 Context 생성
-       ↓
-      Ollama
-```
-
-처음 검색하는 영화는 TMDB에서 정보를 가져온 뒤 Embedding을 생성하여 Vector Store에 저장합니다. 이후 동일한 영화 정보가 필요한 요청에서는 저장된 데이터를 재사용할 수 있습니다.
-
-다만 현재 Vector Store는 메모리 기반이므로 애플리케이션을 재시작하면 저장된 데이터가 초기화됩니다. PostgreSQL 기반 영구 저장을 적용해 이러한 한계를 개선할 계획입니다.
-
-### Ollama 기반 답변 생성
-
-검색된 영화 정보를 Context로 구성하고, 사용자 질문과 함께 Ollama의 `llama3.2` 모델에 전달합니다.
-
-```text
-검색된 영화 정보
-       ↓
-  영화 Context 생성
-       ↓
-    OllamaService
-       ↓
-      Ollama
-       ↓
-     llama3.2
-       ↓
-    자연어 답변
-       ↓
-      Discord
-```
-
-이를 통해 LLM이 질문에만 의존해 답변하는 것이 아니라, 검색된 영화 정보를 참고하여 답변을 생성하도록 구성했습니다.
-
-### 주요 기능
-
-- Discord `!영화` 명령어 처리
-- JDA 기반 Discord Bot 연동
-- TMDB API 영화 검색 및 정보 조회
-- 영화 제목 정규화 및 제목 기반 검색
-- 질문 및 영화 정보의 Embedding 생성
-- Vector Store 기반 문서 저장 및 검색
-- Cosine Similarity 기반 유사도 계산 및 정렬
-- 유사도 임계값을 이용한 관련성 판단
-- 검색 결과가 없을 때 TMDB로 전환하는 Fallback 처리
-- RAG 기반 영화 Context 생성
-- Ollama와 `llama3.2`를 이용한 답변 생성
-- Spring Boot REST API 개발
-- Docker 기반 PostgreSQL 및 pgvector 환경 구성
-- Spring JDBC와 `JdbcTemplate`을 이용한 DB 연동 기반 구축
-
-### 주요 클래스
-
-| 클래스 | 역할 |
-|---|---|
-| `DiscordBot` | Discord 메시지 수신, 명령어 처리 및 답변 전송 |
-| `RagService` | 제목 검색, 유사도 판단, Fallback 및 RAG 흐름 관리 |
-| `MovieService` | TMDB 검색 결과에서 영화 선택, Context 구성 및 영화 정보 저장 처리 |
-| `TmdbService` | TMDB API 통신 및 영화 검색 |
-| `EmbeddingService` | 사용자 질문과 영화 정보를 벡터로 변환 |
-| `VectorStoreService` | 메모리 기반 영화 문서 저장, 제목 검색 및 유사도 검색 |
-| `OllamaService` | Ollama를 통한 LLM 답변 생성 |
-
-### PostgreSQL 및 pgvector
-
-Vector Store의 영구 저장을 위해 PostgreSQL 17과 pgvector를 활용한 데이터베이스 환경을 구성하고 있습니다.
-
-#### Docker 기반 데이터베이스 환경
-
-```text
-Docker
-  └── PostgreSQL 17 + pgvector
-          └── moviebot 스키마
-                  └── movie_documents 테이블
-```
-
-Docker 컨테이너에서 PostgreSQL을 실행하여 로컬 개발 환경을 구성했으며, Spring Boot 애플리케이션에서 JDBC를 통한 데이터베이스 연결을 확인했습니다.
-
-#### 영화 문서 테이블
-
-현재 생성한 `moviebot.movie_documents` 테이블은 다음과 같은 구조입니다.
-
-| 컬럼 | 데이터 타입 | 설명 |
-|---|---|---|
-| `id` | `BIGSERIAL` | 기본 키 |
-| `title` | `VARCHAR(255)` | 영화 제목 |
-| `content` | `TEXT` | 영화 정보 및 줄거리 |
-| `embedding` | `VECTOR(768)` | 768차원 Embedding 벡터 |
-| `created_at` | `TIMESTAMP` | 데이터 생성 시각 |
-
-현재는 메모리 기반 Vector Store를 사용하고 있으며, PostgreSQL 테이블과 애플리케이션의 저장·검색 로직을 연동하여 영화 문서와 Embedding을 영구 저장하는 작업을 진행하고 있습니다.
-
-향후 `JdbcTemplate`을 활용한 데이터 CRUD와 pgvector 기반 유사도 검색을 연결하여 데이터 저장부터 검색까지 데이터베이스 중심으로 처리하는 것이 목표입니다.
-
-### Tech Stack
-
-| 구분 | 기술 |
-|---|---|
-| Language | Java 21 |
-| Framework | Spring Boot 4.1.0 |
-| Discord API | JDA |
-| Movie API | TMDB API |
-| LLM | Ollama, llama3.2 |
-| Embedding | Ollama 기반 Embedding 모델 |
-| RAG | Embedding, Vector Store |
-| Vector Search | Cosine Similarity, pgvector 전환 진행 중 |
-| Database | PostgreSQL 17 |
-| Database Access | Spring JDBC, JdbcTemplate |
-| HTTP Client | Spring WebClient |
-| Container | Docker |
-| Build | Maven |
-| IDE | VS Code |
-
-### 주요 개발 경험
-
-**1. RAG 검색 흐름 직접 구현**
-
-사용자 질문을 Embedding으로 변환하고, Vector Store에서 관련 영화 정보를 검색한 뒤 검색 결과를 LLM Context로 전달하는 RAG 구조를 구현했습니다.
-
-**2. 검색 품질 개선을 위한 임계값 적용**
-
-테스트 과정에서 관련성이 낮은 영화가 검색되는 문제를 확인하고, Cosine Similarity 임계값을 조정하여 관련 정보가 부족할 때 TMDB 검색으로 전환하도록 개선했습니다.
-
-**3. 외부 API와 Vector Store 연계**
-
-Vector Store에 적절한 정보가 없으면 TMDB API에서 영화를 검색하고, 선택한 영화 정보를 Embedding하여 저장하도록 구성했습니다. 이를 통해 외부 데이터 검색과 내부 검색 데이터를 연결하는 구조를 구현했습니다.
-
-**4. 로컬 LLM 연동**
-
-Ollama의 `llama3.2` 모델을 Spring Boot 서비스와 연동하고, 검색 결과를 Context로 전달하여 영화 관련 자연어 답변을 생성하도록 구현했습니다.
-
-**5. 데이터 영구 저장을 위한 환경 구축**
-
-Docker 기반 PostgreSQL 17과 pgvector 환경을 구성하고, `moviebot` 스키마 및 영화 문서 테이블을 생성했습니다. Spring JDBC를 통한 DB 연결을 확인했으며, 현재 메모리 기반 Vector Store를 데이터베이스 기반 저장·검색 구조로 전환하고 있습니다.
-
-### 향후 개선 계획
-
-- PostgreSQL을 활용한 영화 문서 및 Embedding 영구 저장
-- `JdbcTemplate` 기반 영화 데이터 CRUD 구현
-- pgvector 기반 데이터베이스 벡터 유사도 검색 적용
-- 애플리케이션 재시작 후에도 저장 데이터 유지
-- 제목 검색과 벡터 검색의 통합 및 검색 정확도 개선
-- 다양한 질문을 활용한 유사도 임계값 검증
-
-### Repository
-
-https://github.com/Wjfjs/movie-bot
-
----
-
-## 4. AI 건물 균열 검사
+## 6. AI 건물 균열 검사
 
 **팀 프로젝트 | 2023.09 ~ 2023.11**
+
+> 🧑‍💻 **Claude Code 미사용**
 
 🏆 **한전KDN 2023 빛가람 에너지밸리 소프트웨어 작품 경진대회 대상**
 
@@ -563,11 +472,11 @@ TensorFlow를 활용하여 건물 균열을 분석하는 기능을 구현했습�
 
 https://github.com/rmflsdl4/ProjectSinerva
 
----
-
-## 5. 영화 정보 사이트
+## 7. 영화 정보 사이트
 
 **개인 프로젝트 → 팀 프로젝트 | 대학교 2~3학년**
+
+> 🧑‍💻 **Claude Code 미사용**
 
 ### 프로젝트 소개
 
@@ -604,11 +513,11 @@ PHP와 Oracle을 연동하여 영화 검색 및 사용자 기능을 구현했습
 
 https://github.com/Wjfjs/MovieWebSite
 
----
-
-## 6. 빅데이터를 활용한 범죄 발생 통계 분석
+## 8. 빅데이터를 활용한 범죄 발생 통계 분석
 
 **개인 프로젝트**
+
+> 🧑‍💻 **Claude Code 미사용**
 
 ### 프로젝트 소개
 
@@ -637,11 +546,11 @@ https://github.com/Wjfjs/MovieWebSite
 
 https://github.com/Wjfjs/bigData
 
----
-
-## 7. YOLOv8 기반 교통 관리 시스템
+## 9. YOLOv8 기반 교통 관리 시스템
 
 **팀 프로젝트**
+
+> 🧑‍💻 **Claude Code 미사용**
 
 ### 프로젝트 소개
 
@@ -686,13 +595,14 @@ https://github.com/Wjfjs/Capstone
 
 * Spring Boot 기반 REST API 개발
 * Node.js 기반 서버 개발
+* C# / .NET 기반 Windows 프로그램 개발
 * 외부 API 연동
 * 서버와 클라이언트 간 데이터 통신
 * 데이터베이스 설계 및 연동
 
 ### Database
 
-* PostgreSQL
+* PostgreSQL / pgvector
 * Oracle
 * MySQL
 * SQL 작성 및 데이터 처리
@@ -702,14 +612,29 @@ https://github.com/Wjfjs/Capstone
 * TensorFlow
 * YOLOv8
 * Hugging Face
-* LLM
-* Ollama
+* LLM / Ollama
 * RAG
-* Vector Store
+* Embedding / 벡터 검색 (pgvector)
+* LLM의 잘못된 답변을 줄이는 구조 설계 (코드와 LLM의 역할 분리)
+
+### Test / Quality
+
+* TDD (Red → Green → Refactor)
+* 단위 · 슬라이스 · 통합 테스트
+* Playwright 기반 브라우저 E2E 테스트
+* GitHub Actions를 이용한 CI / 릴리스 자동화
+* 설계 문서와 변경 이력 관리
+
+### AI 코딩 도구 활용
+
+* ChatGPT(무료 버전)로 프로젝트를 시작하고 기본 구조 구성
+* Claude Code로 기능 확장, 개선, 테스트 작성
+* `CLAUDE.md`로 작업 원칙(TDD, 문서 동기화)을 정해 Claude Code를 운영
+* 설계 문서 · 테스트 · CI로 AI가 만든 결과물을 검증
 
 ### Collaboration
 
-* Git / GitHub
+* Git / GitHub (브랜치, Pull Request)
 * SVN
 * 팀 프로젝트 협업 경험
 * 실제 서비스 개발 경험
@@ -718,17 +643,14 @@ https://github.com/Wjfjs/Capstone
 
 # 🎯 Currently Learning
 
-현재는 **Spring Boot 기반 백엔드 개발과 AI 기술의 결합**에 관심을 가지고 학습하고 있습니다.
-
-특히 다음 기술을 중심으로 개인 프로젝트를 진행하고 있습니다.
+현재는 **Spring Boot 기반 백엔드 개발과 AI 기술의 결합**, 그리고 **AI 코딩 도구를 활용한 검증 가능한 개발 방식**에 관심을 가지고 학습하고 있습니다.
 
 * Spring Boot
 * REST API
-* LLM
-* RAG
-* Ollama
-* Vector Store
-* AI 서비스 개발
+* LLM / RAG / Ollama
+* pgvector 기반 벡터 검색
+* TDD와 E2E 테스트
+* Claude Code를 활용한 개발 워크플로
 
 앞으로는 백엔드 개발 역량을 기반으로
 AI 기술을 실제 서비스에 적용할 수 있는 개발자를 목표로 하고 있습니다.
