@@ -43,21 +43,21 @@ PostgreSQL과 Oracle을 활용한 데이터베이스 설계 및 데이터 처리
 * CSS
 * JavaScript
 * React
-* Windows Forms
+* Windows Forms / WPF
 
 ### Test / DevOps
 
 * JUnit 5 / xUnit
-* Playwright (E2E)
 * TDD
 * GitHub Actions (CI / Release)
+* Inno Setup / Velopack (설치 파일 · 업데이트)
 * Docker
 
 ### Tools & Environment
 
 * Git / GitHub
 * SVN
-* Maven / Gradle
+* Maven
 * AWS
 * Jupyter Notebook
 * **AI 코딩 도구: Claude Code, ChatGPT (무료 버전)**
@@ -80,7 +80,7 @@ PostgreSQL과 Oracle을 활용한 데이터베이스 설계 및 데이터 처리
 |---|---|---|---|---|
 | 1 | [CineChat (Discord Movie Bot)](#1-cinechat--ai-영화-정보-봇-discord-movie-bot) | 2026.08 ~ 진행 중 | 개인 | 💬 ChatGPT(무료)로 시작 → 🤖 Claude Code |
 | 2 | [PCInfo](#2-pcinfo--windows-시스템-모니터) | 2026.11 ~ 2026.12 | 개인 | 🤖 Claude Code |
-| 3 | [WebCal](#3-webcal--tdd--e2e-학습-프로젝트) | 2026.12 | 개인 | 🤖 Claude Code |
+| 3 | [DevClock](#3-devclock--서브-모니터-시계-오버레이) | 2026.12 | 개인 | 🤖 Claude Code |
 | 4 | 해외 배송 관리 웹 서비스 | 2025.04 ~ 2025.10 | 팀 | 🧑‍💻 Claude Code 미사용 |
 | 5 | 광주대학교 캠퍼스 가이드 AI - GuBot | 2024.11 ~ 2025.06 | 팀 | 🧑‍💻 Claude Code 미사용 |
 | 6 | AI 건물 균열 검사 | 2023.09 ~ 2023.11 | 팀 | 🧑‍💻 Claude Code 미사용 |
@@ -116,6 +116,10 @@ AI 코딩 도구와 함께 개발한 프로젝트입니다. 코드를 작성하�
 TMDB의 영화 정보를 PostgreSQL(pgvector)에 저장해 검색하고, 내 PC에서 실행되는 LLM(Ollama)이 답변을 만듭니다.
 작은 LLM이 사실을 지어내는 문제를 줄이기 위해 **사실은 코드가, 문장은 LLM이** 맡도록 설계했습니다.
 
+<p align="center">
+  <img src="Claude_Code_포트폴리오/images/cinechat-recommend.png" width="760" alt="인터스텔라와 비슷한 영화 세 편을 포스터 카드로 추천하는 CineChat 웹 화면">
+</p>
+
 ### 핵심 요약
 
 - **RAG**: 제목 검색 → 벡터 검색 → TMDB 검색을 단계적으로 연결
@@ -135,6 +139,18 @@ TMDB의 영화 정보를 PostgreSQL(pgvector)에 저장해 검색하고, 내 PC�
 - **감독·배우 작품**: TMDB의 실제 작품 목록으로 답변
 - **자동 저장**: 처음 묻는 영화는 TMDB에서 찾아 DB에 저장하고 재사용
 - **웹 채팅 화면**: 포스터·평점 카드, 최근 대화 저장과 삭제, 모바일 화면 지원
+
+### 화면
+
+| 첫 화면 | 이어지는 대화 |
+|:---:|:---:|
+| <img src="Claude_Code_포트폴리오/images/cinechat-home.png" width="420" alt="추천 질문 네 개가 있는 첫 화면"> | <img src="Claude_Code_포트폴리오/images/cinechat-conversation.png" width="420" alt="앞에서 이야기한 두 영화의 상영 시간을 비교한 답변"> |
+| 추천 질문을 무작위로 표시 | "둘 중에 뭐가 더 길어?"처럼 앞의 대화에 이어서 질문 |
+
+| 모바일 채팅 | 모바일 메뉴 |
+|:---:|:---:|
+| <img src="Claude_Code_포트폴리오/images/cinechat-mobile-chat.png" width="240" alt="휴대폰 크기의 채팅 화면"> | <img src="Claude_Code_포트폴리오/images/cinechat-mobile-menu.png" width="240" alt="새 대화와 최근 대화가 있는 휴대폰 메뉴"> |
+| 화면 크기에 맞춰 카드를 표시 | ☰ 버튼으로 새 대화와 최근 대화를 열기 |
 
 ### 시스템 구조
 
@@ -290,68 +306,67 @@ https://github.com/Wjfjs/PCInfo
 
 ---
 
-## 3. WebCal | TDD · E2E 학습 프로젝트
+## 3. DevClock | 서브 모니터 시계 오버레이
 
 **개인 프로젝트 | 2026.12**
 
-> 🤖 **Claude Code 활용** (저장소에 `CLAUDE.md`로 작업 원칙을 정의)
+> 🤖 **Claude Code 활용** (Claude Code 플러그인 `dotnet-test`, `dotnet-advanced`를 이 프로젝트에서만 사용)
 
 ### 프로젝트 소개
 
-로컬에서 실행하는 웹 계산기입니다. 기능 자체보다 **설계 문서 → 테스트 → 구현** 순서의 개발 과정을 연습하고 기록하는 데 목적을 둔 학습 프로젝트로, **TDD와 브라우저 E2E 테스트**를 전 과정에 적용했습니다.
+서브 모니터 위에 항상 떠 있는 **Windows용 시계 프로그램**입니다. 투명한 창에 시계를 띄우고, 서브 모니터가 꺼지거나 다시 연결되면 시계가 알아서 옮겨 갔다가 돌아옵니다.
+설치 파일(`Setup.exe`)과 사용 설명서를 만들어 **GitHub Releases로 배포**했습니다.
 
-- 사칙연산, 나머지, 괄호, 단항 음수, 소수, 계산 기록, 키보드 입력 지원
-- `BigDecimal` 기반이라 `0.1 + 0.2 = 0.3`처럼 부동소수 오차가 없음
-- 계산 로직은 서버(Spring Boot)가 담당하고, 화면은 빌드 도구 없는 정적 HTML/CSS/JS
+### 주요 기능
 
-### 개발 방식 (Claude Code + TDD)
+- 12/24시간, 날짜, 요일, 켜진 시간, 세계 시간 최대 5개
+- 2, 3, 8, 10, 12, 16진법 표시, 숫자가 바뀔 때의 움직임
+- 테마 4개와 직접 만드는 테마
+- 서브 모니터가 꺼지면 주 모니터로 이동, 다시 연결하면 원래 위치로 복귀
+- 클릭 통과, 전체 화면 앱이 있을 때 숨기기, 작업 표시줄 위에 놓기
+- 트레이 상주, 자동 실행, 설정 내보내기 · 가져오기
+- 앱은 인터넷에 접속하지 않고 관리자 권한도 필요하지 않음
 
-Claude Code가 지켜야 할 작업 원칙을 `CLAUDE.md`에 정해 두고 진행했습니다.
-
-- **TDD 필수**: 실패하는 테스트 작성(Red) → 최소 구현(Green) → 통과 상태에서만 정리(Refactor)
-- **문서 동기화**: 기능이 바뀌면 `DESIGN.md`와 `TDD.md`를 같은 변경에서 갱신
-- **테스트 계층**: 단위 → `@WebMvcTest` 슬라이스 → `@SpringBootTest` 통합 → Playwright E2E
-- **테스트 목록 관리**: 번호와 상태로 `TDD.md`에 기록하고 그 순서대로 구현
-
-### 테스트에서 배운 점
-
-- 앱을 일부러 깨뜨려 E2E가 실제로 실패하는지 확인한 뒤 원복해, 테스트가 통과만 하는 것이 아님을 검증
-- E2E가 UI 결함을 발견: "=" 응답을 기다리는 사이 식을 고치면 **늦게 도착한 결과가 입력을 덮어쓰는 문제**가 있었고, 오래된 응답을 버리도록 수정
-- 처음부터 통과한 테스트는 새 동작 검증이 아니라 통합 확인용이라는 점을 문서에 구분해 기록
-
-### 설계 요약
+### 설계
 
 ```text
-Browser (index.html + app.js)
-   │  POST /api/calculate
-   ▼
-CalculatorController ─► CalculatorService ─► ExpressionParser (engine)
-                              └────────────► HistoryStore (인메모리, 최대 50건)
+DevClock.Core  ── 화면과 무관한 로직 (WPF · Windows 기능 비의존)
+   ├─ 시간 표시 / 갱신 시점 계산
+   ├─ 위치 결정 (모니터 목록 + 저장된 위치)
+   ├─ 설정 읽기 · 저장 · 검증 · 이전 버전 변환
+   └─ 테마 파일 읽기 · 검증
+DevClock.App   ── 시계 창, 설정 창, 트레이, Windows 연동 (P/Invoke)
+DevClock.Core.Tests ── xUnit 테스트
 ```
 
-| 메서드 | 경로 | 설명 |
-|---|---|---|
-| POST | `/api/calculate` | 식을 계산하고 성공 시 기록에 추가 |
-| GET | `/api/history` | 계산 기록 조회 (최신순) |
-| DELETE | `/api/history` | 계산 기록 삭제 |
+- **Core / App 분리**: 현재 시각은 값으로, 파일 저장은 인터페이스로 받아 Core를 하드웨어와 화면 없이 테스트
+- **모니터 복귀 규칙**: 사용자가 고른 "원래 모니터"와 지금 시계가 있는 "현재 모니터"를 구분하는 상태 전이로 설계. 임시 표시 중에 옮긴 위치는 복귀할 위치를 덮어쓰지 않음
+- **안정성**: 손상된 설정 파일은 사본을 보관하고 기본값으로 시작, 연속으로 오는 모니터 연결 변화 신호는 마지막 신호 1초 뒤 한 번만 처리
+- **한계도 기록**: 전원만 끈 모니터를 Windows가 계속 연결된 것으로 보는 경우는 이동하지 않는다는 점을 문서에 명시
 
-- `engine` 패키지는 Spring에 의존하지 않는 순수 Java로, 가장 빠른 단위 테스트의 대상
-- 오류는 `CalculationException(ErrorCode)`로 표현하고 API에서 `400 {code, message}`로 변환
-- 계산 기록의 영구 저장(H2 또는 파일)은 보류 (착수하면 테스트부터 추가)
+### 개발 방식 (Claude Code)
+
+- **설계 문서 우선**: 설계, 시계 디자인, TDD 설계, 사용 설명서를 문서로 먼저 정리
+- **로직은 TDD, 화면은 직접 확인**: Core는 테스트를 먼저 작성하고, 화면과 Windows 연동은 직접 확인 점검표로 검증
+- **개발 도구 범위 관리**: Claude Code 플러그인을 프로젝트 범위로만 설치(`.claude/settings.json`을 Git으로 관리)하고, 스킬 사용 기록을 문서에 남김. 플러그인 조언이 설계와 다르면 설계를 따르기로 명시
+- **릴리스 관리**: v0.1.0부터 v1.0.1까지 버전별 변경 기록, 버전 번호는 한 파일에서만 관리, GitHub에서 자동 빌드
+- **보안 점검**: 가져오는 설정 파일의 크기 검사, 실행 파일에 개발 PC의 폴더 경로가 남지 않게 수정
 
 ### Tech Stack
 
 | 구분 | 기술 |
 |---|---|
-| Language | Java 21 |
-| Framework | Spring Boot 4.2 |
-| Build | Gradle (Kotlin DSL) |
-| Frontend | HTML, CSS, JavaScript |
-| Test | JUnit 5, Spring MockMvc, Playwright (E2E, 7개 시나리오) |
+| Language | C# |
+| UI | WPF, .NET Framework 4.8 |
+| Windows 연동 | P/Invoke (클릭 통과, 포커스 유지, 모니터 구분) |
+| Test | xUnit (테스트 메서드 127개) |
+| 설치 파일 | Inno Setup (관리자 권한 없이 설치) |
+| CI / CD | GitHub 자동 빌드 |
+| License | MIT |
 
 ### Repository
 
-https://github.com/Wjfjs/WebCal
+https://github.com/Wjfjs/DevClock
 
 ---
 
@@ -605,7 +620,7 @@ https://github.com/Wjfjs/Capstone
 
 * Spring Boot 기반 REST API 개발
 * Node.js 기반 서버 개발
-* C# / .NET 기반 Windows 프로그램 개발
+* C# / .NET 기반 Windows 프로그램 개발 (WinForms, WPF)
 * 외부 API 연동
 * 서버와 클라이언트 간 데이터 통신
 * 데이터베이스 설계 및 연동
@@ -630,8 +645,7 @@ https://github.com/Wjfjs/Capstone
 ### Test / Quality
 
 * TDD (Red → Green → Refactor)
-* 단위 · 슬라이스 · 통합 테스트
-* Playwright 기반 브라우저 E2E 테스트
+* 단위 · 통합 테스트
 * GitHub Actions를 이용한 CI / 릴리스 자동화
 * 설계 문서와 변경 이력 관리
 
@@ -639,7 +653,7 @@ https://github.com/Wjfjs/Capstone
 
 * ChatGPT(무료 버전)로 프로젝트를 시작하고 기본 구조 구성
 * Claude Code로 기능 확장, 개선, 테스트 작성
-* `CLAUDE.md`로 작업 원칙(TDD, 문서 동기화)을 정해 Claude Code를 운영
+* Claude Code 플러그인을 프로젝트 범위로만 설치하고 사용 기록을 문서로 관리
 * 설계 문서 · 테스트 · CI로 AI가 만든 결과물을 검증
 
 ### Collaboration
@@ -659,7 +673,7 @@ https://github.com/Wjfjs/Capstone
 * REST API
 * LLM / RAG / Ollama
 * pgvector 기반 벡터 검색
-* TDD와 E2E 테스트
+* TDD (테스트 주도 개발)
 * Claude Code를 활용한 개발 워크플로
 
 앞으로는 백엔드 개발 역량을 기반으로
