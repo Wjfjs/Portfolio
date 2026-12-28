@@ -43,7 +43,7 @@ PostgreSQL과 Oracle을 활용한 데이터베이스 설계 및 데이터 처리
 * CSS
 * JavaScript
 * React
-* Windows Forms
+* Windows Forms / WPF
 
 ### Test / DevOps
 
@@ -51,6 +51,7 @@ PostgreSQL과 Oracle을 활용한 데이터베이스 설계 및 데이터 처리
 * Playwright (E2E)
 * TDD
 * GitHub Actions (CI / Release)
+* Inno Setup / Velopack (설치 파일 · 업데이트)
 * Docker
 
 ### Tools & Environment
@@ -81,12 +82,13 @@ PostgreSQL과 Oracle을 활용한 데이터베이스 설계 및 데이터 처리
 | 1 | [CineChat (Discord Movie Bot)](#1-cinechat--ai-영화-정보-봇-discord-movie-bot) | 2026.08 ~ 진행 중 | 개인 | 💬 ChatGPT(무료)로 시작 → 🤖 Claude Code |
 | 2 | [PCInfo](#2-pcinfo--windows-시스템-모니터) | 2026.11 ~ 2026.12 | 개인 | 🤖 Claude Code |
 | 3 | [WebCal](#3-webcal--tdd--e2e-학습-프로젝트) | 2026.12 | 개인 | 🤖 Claude Code |
-| 4 | 해외 배송 관리 웹 서비스 | 2025.04 ~ 2025.10 | 팀 | 🧑‍💻 Claude Code 미사용 |
-| 5 | 광주대학교 캠퍼스 가이드 AI - GuBot | 2024.11 ~ 2025.06 | 팀 | 🧑‍💻 Claude Code 미사용 |
-| 6 | AI 건물 균열 검사 | 2023.09 ~ 2023.11 | 팀 | 🧑‍💻 Claude Code 미사용 |
-| 7 | 영화 정보 사이트 | 대학교 2~3학년 | 개인 → 팀 | 🧑‍💻 Claude Code 미사용 |
-| 8 | 빅데이터를 활용한 범죄 발생 통계 분석 | - | 개인 | 🧑‍💻 Claude Code 미사용 |
-| 9 | YOLOv8 기반 교통 관리 시스템 | - | 팀 | 🧑‍💻 Claude Code 미사용 |
+| 4 | [DevClock](#4-devclock--서브-모니터-시계-오버레이) | 2026.12 | 개인 | 🤖 Claude Code |
+| 5 | 해외 배송 관리 웹 서비스 | 2025.04 ~ 2025.10 | 팀 | 🧑‍💻 Claude Code 미사용 |
+| 6 | 광주대학교 캠퍼스 가이드 AI - GuBot | 2024.11 ~ 2025.06 | 팀 | 🧑‍💻 Claude Code 미사용 |
+| 7 | AI 건물 균열 검사 | 2023.09 ~ 2023.11 | 팀 | 🧑‍💻 Claude Code 미사용 |
+| 8 | 영화 정보 사이트 | 대학교 2~3학년 | 개인 → 팀 | 🧑‍💻 Claude Code 미사용 |
+| 9 | 빅데이터를 활용한 범죄 발생 통계 분석 | - | 개인 | 🧑‍💻 Claude Code 미사용 |
+| 10 | YOLOv8 기반 교통 관리 시스템 | - | 팀 | 🧑‍💻 Claude Code 미사용 |
 
 ---
 
@@ -355,11 +357,75 @@ https://github.com/Wjfjs/WebCal
 
 ---
 
+## 4. DevClock | 서브 모니터 시계 오버레이
+
+**개인 프로젝트 | 2026.12**
+
+> 🤖 **Claude Code 활용** (Claude Code 플러그인 `dotnet-test`, `dotnet-advanced`를 이 프로젝트에서만 사용)
+
+### 프로젝트 소개
+
+서브 모니터 위에 항상 떠 있는 **Windows용 시계 프로그램**입니다. 투명한 창에 시계를 띄우고, 서브 모니터가 꺼지거나 다시 연결되면 시계가 알아서 옮겨 갔다가 돌아옵니다.
+설치 파일(`Setup.exe`)과 사용 설명서를 만들어 **GitHub Releases로 배포**했습니다.
+
+### 주요 기능
+
+- 12/24시간, 날짜, 요일, 켜진 시간, 세계 시간 최대 5개
+- 2, 3, 8, 10, 12, 16진법 표시, 숫자가 바뀔 때의 움직임
+- 테마 4개와 직접 만드는 테마
+- 서브 모니터가 꺼지면 주 모니터로 이동, 다시 연결하면 원래 위치로 복귀
+- 클릭 통과, 전체 화면 앱이 있을 때 숨기기, 작업 표시줄 위에 놓기
+- 트레이 상주, 자동 실행, 설정 내보내기 · 가져오기
+- 앱은 인터넷에 접속하지 않고 관리자 권한도 필요하지 않음
+
+### 설계
+
+```text
+DevClock.Core  ── 화면과 무관한 로직 (WPF · Windows 기능 비의존)
+   ├─ 시간 표시 / 갱신 시점 계산
+   ├─ 위치 결정 (모니터 목록 + 저장된 위치)
+   ├─ 설정 읽기 · 저장 · 검증 · 이전 버전 변환
+   └─ 테마 파일 읽기 · 검증
+DevClock.App   ── 시계 창, 설정 창, 트레이, Windows 연동 (P/Invoke)
+DevClock.Core.Tests ── xUnit 테스트
+```
+
+- **Core / App 분리**: 현재 시각은 값으로, 파일 저장은 인터페이스로 받아 Core를 하드웨어와 화면 없이 테스트
+- **모니터 복귀 규칙**: 사용자가 고른 "원래 모니터"와 지금 시계가 있는 "현재 모니터"를 구분하는 상태 전이로 설계. 임시 표시 중에 옮긴 위치는 복귀할 위치를 덮어쓰지 않음
+- **안정성**: 손상된 설정 파일은 사본을 보관하고 기본값으로 시작, 연속으로 오는 모니터 연결 변화 신호는 마지막 신호 1초 뒤 한 번만 처리
+- **한계도 기록**: 전원만 끈 모니터를 Windows가 계속 연결된 것으로 보는 경우는 이동하지 않는다는 점을 문서에 명시
+
+### 개발 방식 (Claude Code)
+
+- **설계 문서 우선**: 설계, 시계 디자인, TDD 설계, 사용 설명서를 문서로 먼저 정리
+- **로직은 TDD, 화면은 직접 확인**: Core는 테스트를 먼저 작성하고, 화면과 Windows 연동은 직접 확인 점검표로 검증
+- **개발 도구 범위 관리**: Claude Code 플러그인을 프로젝트 범위로만 설치(`.claude/settings.json`을 Git으로 관리)하고, 스킬 사용 기록을 문서에 남김. 플러그인 조언이 설계와 다르면 설계를 따르기로 명시
+- **릴리스 관리**: v0.1.0부터 v1.0.1까지 버전별 변경 기록, 버전 번호는 한 파일에서만 관리, GitHub에서 자동 빌드
+- **보안 점검**: 가져오는 설정 파일의 크기 검사, 실행 파일에 개발 PC의 폴더 경로가 남지 않게 수정
+
+### Tech Stack
+
+| 구분 | 기술 |
+|---|---|
+| Language | C# |
+| UI | WPF, .NET Framework 4.8 |
+| Windows 연동 | P/Invoke (클릭 통과, 포커스 유지, 모니터 구분) |
+| Test | xUnit (테스트 메서드 127개) |
+| 설치 파일 | Inno Setup (관리자 권한 없이 설치) |
+| CI / CD | GitHub 자동 빌드 |
+| License | MIT |
+
+### Repository
+
+https://github.com/Wjfjs/DevClock
+
+---
+
 # Part 2. 🧑‍💻 Claude Code 없이 개발한 프로젝트
 
 Claude Code를 사용하기 이전에 개발한 프로젝트입니다.
 
-## 4. 해외 배송 관리 웹 서비스
+## 5. 해외 배송 관리 웹 서비스
 
 **팀 프로젝트 | 2025.04 ~ 2025.10**
 
@@ -393,7 +459,7 @@ PostgreSQL을 활용하여 배송 및 자재 데이터를 관리했습니다.
 실제 업무에서 사용되는 서비스 개발에 참여하면서
 백엔드 API 설계 및 데이터베이스 연동 경험을 쌓았습니다.
 
-## 5. 광주대학교 캠퍼스 가이드 AI - GuBot
+## 6. 광주대학교 캠퍼스 가이드 AI - GuBot
 
 **팀 프로젝트 | 2024.11 ~ 2025.06**
 
@@ -439,7 +505,7 @@ Spring Boot를 활용하여 API 및 서비스 기능을 구현했습니다.
 
 https://github.com/rmflsdl4/PortfolioProject.git
 
-## 6. AI 건물 균열 검사
+## 7. AI 건물 균열 검사
 
 **팀 프로젝트 | 2023.09 ~ 2023.11**
 
@@ -482,7 +548,7 @@ TensorFlow를 활용하여 건물 균열을 분석하는 기능을 구현했습�
 
 https://github.com/rmflsdl4/ProjectSinerva
 
-## 7. 영화 정보 사이트
+## 8. 영화 정보 사이트
 
 **개인 프로젝트 → 팀 프로젝트 | 대학교 2~3학년**
 
@@ -523,7 +589,7 @@ PHP와 Oracle을 연동하여 영화 검색 및 사용자 기능을 구현했습
 
 https://github.com/Wjfjs/MovieWebSite
 
-## 8. 빅데이터를 활용한 범죄 발생 통계 분석
+## 9. 빅데이터를 활용한 범죄 발생 통계 분석
 
 **개인 프로젝트**
 
@@ -556,7 +622,7 @@ https://github.com/Wjfjs/MovieWebSite
 
 https://github.com/Wjfjs/bigData
 
-## 9. YOLOv8 기반 교통 관리 시스템
+## 10. YOLOv8 기반 교통 관리 시스템
 
 **팀 프로젝트**
 
@@ -605,7 +671,7 @@ https://github.com/Wjfjs/Capstone
 
 * Spring Boot 기반 REST API 개발
 * Node.js 기반 서버 개발
-* C# / .NET 기반 Windows 프로그램 개발
+* C# / .NET 기반 Windows 프로그램 개발 (WinForms, WPF)
 * 외부 API 연동
 * 서버와 클라이언트 간 데이터 통신
 * 데이터베이스 설계 및 연동
