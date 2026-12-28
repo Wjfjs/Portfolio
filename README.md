@@ -48,7 +48,6 @@ PostgreSQL과 Oracle을 활용한 데이터베이스 설계 및 데이터 처리
 ### Test / DevOps
 
 * JUnit 5 / xUnit
-* Playwright (E2E)
 * TDD
 * GitHub Actions (CI / Release)
 * Inno Setup / Velopack (설치 파일 · 업데이트)
@@ -58,7 +57,7 @@ PostgreSQL과 Oracle을 활용한 데이터베이스 설계 및 데이터 처리
 
 * Git / GitHub
 * SVN
-* Maven / Gradle
+* Maven
 * AWS
 * Jupyter Notebook
 * **AI 코딩 도구: Claude Code, ChatGPT (무료 버전)**
@@ -81,14 +80,13 @@ PostgreSQL과 Oracle을 활용한 데이터베이스 설계 및 데이터 처리
 |---|---|---|---|---|
 | 1 | [CineChat (Discord Movie Bot)](#1-cinechat--ai-영화-정보-봇-discord-movie-bot) | 2026.08 ~ 진행 중 | 개인 | 💬 ChatGPT(무료)로 시작 → 🤖 Claude Code |
 | 2 | [PCInfo](#2-pcinfo--windows-시스템-모니터) | 2026.11 ~ 2026.12 | 개인 | 🤖 Claude Code |
-| 3 | [WebCal](#3-webcal--tdd--e2e-학습-프로젝트) | 2026.12 | 개인 | 🤖 Claude Code |
-| 4 | [DevClock](#4-devclock--서브-모니터-시계-오버레이) | 2026.12 | 개인 | 🤖 Claude Code |
-| 5 | 해외 배송 관리 웹 서비스 | 2025.04 ~ 2025.10 | 팀 | 🧑‍💻 Claude Code 미사용 |
-| 6 | 광주대학교 캠퍼스 가이드 AI - GuBot | 2024.11 ~ 2025.06 | 팀 | 🧑‍💻 Claude Code 미사용 |
-| 7 | AI 건물 균열 검사 | 2023.09 ~ 2023.11 | 팀 | 🧑‍💻 Claude Code 미사용 |
-| 8 | 영화 정보 사이트 | 대학교 2~3학년 | 개인 → 팀 | 🧑‍💻 Claude Code 미사용 |
-| 9 | 빅데이터를 활용한 범죄 발생 통계 분석 | - | 개인 | 🧑‍💻 Claude Code 미사용 |
-| 10 | YOLOv8 기반 교통 관리 시스템 | - | 팀 | 🧑‍💻 Claude Code 미사용 |
+| 3 | [DevClock](#3-devclock--서브-모니터-시계-오버레이) | 2026.12 | 개인 | 🤖 Claude Code |
+| 4 | 해외 배송 관리 웹 서비스 | 2025.04 ~ 2025.10 | 팀 | 🧑‍💻 Claude Code 미사용 |
+| 5 | 광주대학교 캠퍼스 가이드 AI - GuBot | 2024.11 ~ 2025.06 | 팀 | 🧑‍💻 Claude Code 미사용 |
+| 6 | AI 건물 균열 검사 | 2023.09 ~ 2023.11 | 팀 | 🧑‍💻 Claude Code 미사용 |
+| 7 | 영화 정보 사이트 | 대학교 2~3학년 | 개인 → 팀 | 🧑‍💻 Claude Code 미사용 |
+| 8 | 빅데이터를 활용한 범죄 발생 통계 분석 | - | 개인 | 🧑‍💻 Claude Code 미사용 |
+| 9 | YOLOv8 기반 교통 관리 시스템 | - | 팀 | 🧑‍💻 Claude Code 미사용 |
 
 ---
 
@@ -292,72 +290,7 @@ https://github.com/Wjfjs/PCInfo
 
 ---
 
-## 3. WebCal | TDD · E2E 학습 프로젝트
-
-**개인 프로젝트 | 2026.12**
-
-> 🤖 **Claude Code 활용** (저장소에 `CLAUDE.md`로 작업 원칙을 정의)
-
-### 프로젝트 소개
-
-로컬에서 실행하는 웹 계산기입니다. 기능 자체보다 **설계 문서 → 테스트 → 구현** 순서의 개발 과정을 연습하고 기록하는 데 목적을 둔 학습 프로젝트로, **TDD와 브라우저 E2E 테스트**를 전 과정에 적용했습니다.
-
-- 사칙연산, 나머지, 괄호, 단항 음수, 소수, 계산 기록, 키보드 입력 지원
-- `BigDecimal` 기반이라 `0.1 + 0.2 = 0.3`처럼 부동소수 오차가 없음
-- 계산 로직은 서버(Spring Boot)가 담당하고, 화면은 빌드 도구 없는 정적 HTML/CSS/JS
-
-### 개발 방식 (Claude Code + TDD)
-
-Claude Code가 지켜야 할 작업 원칙을 `CLAUDE.md`에 정해 두고 진행했습니다.
-
-- **TDD 필수**: 실패하는 테스트 작성(Red) → 최소 구현(Green) → 통과 상태에서만 정리(Refactor)
-- **문서 동기화**: 기능이 바뀌면 `DESIGN.md`와 `TDD.md`를 같은 변경에서 갱신
-- **테스트 계층**: 단위 → `@WebMvcTest` 슬라이스 → `@SpringBootTest` 통합 → Playwright E2E
-- **테스트 목록 관리**: 번호와 상태로 `TDD.md`에 기록하고 그 순서대로 구현
-
-### 테스트에서 배운 점
-
-- 앱을 일부러 깨뜨려 E2E가 실제로 실패하는지 확인한 뒤 원복해, 테스트가 통과만 하는 것이 아님을 검증
-- E2E가 UI 결함을 발견: "=" 응답을 기다리는 사이 식을 고치면 **늦게 도착한 결과가 입력을 덮어쓰는 문제**가 있었고, 오래된 응답을 버리도록 수정
-- 처음부터 통과한 테스트는 새 동작 검증이 아니라 통합 확인용이라는 점을 문서에 구분해 기록
-
-### 설계 요약
-
-```text
-Browser (index.html + app.js)
-   │  POST /api/calculate
-   ▼
-CalculatorController ─► CalculatorService ─► ExpressionParser (engine)
-                              └────────────► HistoryStore (인메모리, 최대 50건)
-```
-
-| 메서드 | 경로 | 설명 |
-|---|---|---|
-| POST | `/api/calculate` | 식을 계산하고 성공 시 기록에 추가 |
-| GET | `/api/history` | 계산 기록 조회 (최신순) |
-| DELETE | `/api/history` | 계산 기록 삭제 |
-
-- `engine` 패키지는 Spring에 의존하지 않는 순수 Java로, 가장 빠른 단위 테스트의 대상
-- 오류는 `CalculationException(ErrorCode)`로 표현하고 API에서 `400 {code, message}`로 변환
-- 계산 기록의 영구 저장(H2 또는 파일)은 보류 (착수하면 테스트부터 추가)
-
-### Tech Stack
-
-| 구분 | 기술 |
-|---|---|
-| Language | Java 21 |
-| Framework | Spring Boot 4.2 |
-| Build | Gradle (Kotlin DSL) |
-| Frontend | HTML, CSS, JavaScript |
-| Test | JUnit 5, Spring MockMvc, Playwright (E2E, 7개 시나리오) |
-
-### Repository
-
-https://github.com/Wjfjs/WebCal
-
----
-
-## 4. DevClock | 서브 모니터 시계 오버레이
+## 3. DevClock | 서브 모니터 시계 오버레이
 
 **개인 프로젝트 | 2026.12**
 
@@ -425,7 +358,7 @@ https://github.com/Wjfjs/DevClock
 
 Claude Code를 사용하기 이전에 개발한 프로젝트입니다.
 
-## 5. 해외 배송 관리 웹 서비스
+## 4. 해외 배송 관리 웹 서비스
 
 **팀 프로젝트 | 2025.04 ~ 2025.10**
 
@@ -459,7 +392,7 @@ PostgreSQL을 활용하여 배송 및 자재 데이터를 관리했습니다.
 실제 업무에서 사용되는 서비스 개발에 참여하면서
 백엔드 API 설계 및 데이터베이스 연동 경험을 쌓았습니다.
 
-## 6. 광주대학교 캠퍼스 가이드 AI - GuBot
+## 5. 광주대학교 캠퍼스 가이드 AI - GuBot
 
 **팀 프로젝트 | 2024.11 ~ 2025.06**
 
@@ -505,7 +438,7 @@ Spring Boot를 활용하여 API 및 서비스 기능을 구현했습니다.
 
 https://github.com/rmflsdl4/PortfolioProject.git
 
-## 7. AI 건물 균열 검사
+## 6. AI 건물 균열 검사
 
 **팀 프로젝트 | 2023.09 ~ 2023.11**
 
@@ -548,7 +481,7 @@ TensorFlow를 활용하여 건물 균열을 분석하는 기능을 구현했습�
 
 https://github.com/rmflsdl4/ProjectSinerva
 
-## 8. 영화 정보 사이트
+## 7. 영화 정보 사이트
 
 **개인 프로젝트 → 팀 프로젝트 | 대학교 2~3학년**
 
@@ -589,7 +522,7 @@ PHP와 Oracle을 연동하여 영화 검색 및 사용자 기능을 구현했습
 
 https://github.com/Wjfjs/MovieWebSite
 
-## 9. 빅데이터를 활용한 범죄 발생 통계 분석
+## 8. 빅데이터를 활용한 범죄 발생 통계 분석
 
 **개인 프로젝트**
 
@@ -622,7 +555,7 @@ https://github.com/Wjfjs/MovieWebSite
 
 https://github.com/Wjfjs/bigData
 
-## 10. YOLOv8 기반 교통 관리 시스템
+## 9. YOLOv8 기반 교통 관리 시스템
 
 **팀 프로젝트**
 
@@ -696,8 +629,7 @@ https://github.com/Wjfjs/Capstone
 ### Test / Quality
 
 * TDD (Red → Green → Refactor)
-* 단위 · 슬라이스 · 통합 테스트
-* Playwright 기반 브라우저 E2E 테스트
+* 단위 · 통합 테스트
 * GitHub Actions를 이용한 CI / 릴리스 자동화
 * 설계 문서와 변경 이력 관리
 
@@ -705,7 +637,7 @@ https://github.com/Wjfjs/Capstone
 
 * ChatGPT(무료 버전)로 프로젝트를 시작하고 기본 구조 구성
 * Claude Code로 기능 확장, 개선, 테스트 작성
-* `CLAUDE.md`로 작업 원칙(TDD, 문서 동기화)을 정해 Claude Code를 운영
+* Claude Code 플러그인을 프로젝트 범위로만 설치하고 사용 기록을 문서로 관리
 * 설계 문서 · 테스트 · CI로 AI가 만든 결과물을 검증
 
 ### Collaboration
@@ -725,7 +657,7 @@ https://github.com/Wjfjs/Capstone
 * REST API
 * LLM / RAG / Ollama
 * pgvector 기반 벡터 검색
-* TDD와 E2E 테스트
+* TDD (테스트 주도 개발)
 * Claude Code를 활용한 개발 워크플로
 
 앞으로는 백엔드 개발 역량을 기반으로
