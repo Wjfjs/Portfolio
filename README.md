@@ -116,6 +116,10 @@ AI 코딩 도구와 함께 개발한 프로젝트입니다. 코드를 작성하�
 TMDB의 영화 정보를 PostgreSQL(pgvector)에 저장해 검색하고, 내 PC에서 실행되는 LLM(Ollama)이 답변을 만듭니다.
 작은 LLM이 사실을 지어내는 문제를 줄이기 위해 **사실은 코드가, 문장은 LLM이** 맡도록 설계했습니다.
 
+<p align="center">
+  <img src="Claude_Code_포트폴리오/images/cinechat-recommend.png" width="760" alt="인터스텔라와 비슷한 영화 세 편을 포스터 카드로 추천하는 CineChat 웹 화면">
+</p>
+
 ### 핵심 요약
 
 - **RAG**: 제목 검색 → 벡터 검색 → TMDB 검색을 단계적으로 연결
@@ -135,6 +139,18 @@ TMDB의 영화 정보를 PostgreSQL(pgvector)에 저장해 검색하고, 내 PC�
 - **감독·배우 작품**: TMDB의 실제 작품 목록으로 답변
 - **자동 저장**: 처음 묻는 영화는 TMDB에서 찾아 DB에 저장하고 재사용
 - **웹 채팅 화면**: 포스터·평점 카드, 최근 대화 저장과 삭제, 모바일 화면 지원
+
+### 화면
+
+| 첫 화면 | 이어지는 대화 |
+|:---:|:---:|
+| <img src="Claude_Code_포트폴리오/images/cinechat-home.png" width="420" alt="추천 질문 네 개가 있는 첫 화면"> | <img src="Claude_Code_포트폴리오/images/cinechat-conversation.png" width="420" alt="앞에서 이야기한 두 영화의 상영 시간을 비교한 답변"> |
+| 추천 질문을 무작위로 표시 | "둘 중에 뭐가 더 길어?"처럼 앞의 대화에 이어서 질문 |
+
+| 모바일 채팅 | 모바일 메뉴 |
+|:---:|:---:|
+| <img src="Claude_Code_포트폴리오/images/cinechat-mobile-chat.png" width="240" alt="휴대폰 크기의 채팅 화면"> | <img src="Claude_Code_포트폴리오/images/cinechat-mobile-menu.png" width="240" alt="새 대화와 최근 대화가 있는 휴대폰 메뉴"> |
+| 화면 크기에 맞춰 카드를 표시 | ☰ 버튼으로 새 대화와 최근 대화를 열기 |
 
 ### 시스템 구조
 
